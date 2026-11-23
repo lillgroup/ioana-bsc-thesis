@@ -42,3 +42,8 @@ paracetamol,2_v4,water-runs/PARA-REST2-v4,,,,1,,0
 4kn0,5_v4-crystal-waters-reduce,REST2-rotbonds2/4kn0-water,,4KN0=REST2-rotbonds2/4kn0-complex=runs/REST2-rotbonds2/packages/4kn0.input.sdf,runs/REST2-rotbonds2/packages/4kn0.input.sdf,5,,
 3qxt,5_v4-crystal-waters-reduce,REST2-rotbonds2/3qxt-water,,3QXT=REST2-rotbonds2/3qxt-complex=runs/REST2-rotbonds2/packages/3qxt.input.sdf,runs/REST2-rotbonds2/packages/3qxt.input.sdf,5,,
 6qge,5_v4-crystal-waters-reduce,REST2-rotbonds2/6qge-water,,6QGE=REST2-rotbonds2/6qge-complex=runs/REST2-rotbonds2/packages/6qge.input.sdf,runs/REST2-rotbonds2/packages/6qge.input.sdf,5,,
+2vwc,5_v4-crystal-waters-reduce,REST2-rotbonds2/2vwc-water,,2VWC=REST2-rotbonds2/2vwc-complex=runs/REST2-rotbonds2/packages/2vwc.input.sdf,runs/REST2-rotbonds2/packages/2vwc.input.sdf,5,,
+6eog,5_v4-crystal-waters-reduce,REST2-rotbonds2/6eog-water,,6EOG=REST2-rotbonds2/6eog-complex=runs/REST2-rotbonds2/packages/6eog.input.sdf,runs/REST2-rotbonds2/packages/6eog.input.sdf,5,,
+6eol,5_v4-crystal-waters-reduce,REST2-rotbonds2/6eol-water,,6EOL=REST2-rotbonds2/6eol-complex=runs/REST2-rotbonds2/packages/6eol.input.sdf,runs/REST2-rotbonds2/packages/6eol.input.sdf,5,,
+5vb6,5_v4-crystal-waters-reduce,REST2-rotbonds2/5vb6-water,,5VB6=REST2-rotbonds2/5vb6-complex=runs/REST2-rotbonds2/packages/5vb6.input.sdf,runs/REST2-rotbonds2/packages/5vb6.input.sdf,5,,
+3wz8,5_v4-crystal-waters-reduce,REST2-rotbonds2/3wz8-water,,3WZ8=REST2-rotbonds2/3wz8-complex=runs/REST2-rotbonds2/packages/3wz8.input.sdf,runs/REST2-rotbonds2/packages/3wz8.input.sdf,5,,

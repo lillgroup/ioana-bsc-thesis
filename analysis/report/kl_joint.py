@@ -127,25 +127,52 @@ def js_threshold(kl):
 
 
 def draw_js_regions(ax, top, args):
-    """Lock and key / conformational selection / induced fit, the rules of kl_cross.regime() translated:
+    """Lock and key / conformational selection / induced fit as a colour GRADIENT (no hard borders), centred on
+    the rules of kl_cross.regime() translated:
     induced fit y >= js(--induced-fit-min) (bound conformer <= e^-3 = 5 % of water), lock and key x, y <
     js(--lock-key-max) (>= e^-1 = 37 %), conformational selection the rest. Right axis: w = 2 e^-y - 1."""
-    from matplotlib.patches import Patch, Rectangle
+    from matplotlib.colors import to_rgb
+    from matplotlib.patches import Patch
     from kl_cross import REGIMES
     lk, fit = js_threshold(args.lock_key_max), js_threshold(args.induced_fit_min)
-    ax.add_patch(Rectangle((-1, fit), top + 2, top, color=REGIMES["induced fit"], alpha=0.13, lw=0, zorder=0))
-    ax.add_patch(Rectangle((-1, 0), top + 2, fit, color=REGIMES["conformational selection"], alpha=0.13, lw=0, zorder=0))
-    ax.add_patch(Rectangle((-1, 0), lk + 1, lk, color="white", lw=0, zorder=0))
-    ax.add_patch(Rectangle((-1, 0), lk + 1, lk, color=REGIMES["lock and key"], alpha=0.22, lw=0, zorder=0))
+    # a gradient, not cuts: each regime's weight is a smooth step (logistic, width --blend) around its threshold;
+    # induced fit grows with y past `fit`, lock and key fades once x or y passes `lk`, conformational selection
+    # takes the rest. The background is the weight-mixed regime colour, lightened toward white.
+    step = lambda d: 1.0 / (1.0 + np.exp(-d / args.blend))
+    alpha = 0.26
+
+    def shade(X, Y):
+        w_if = step(Y - fit)
+        w_lk = step(lk - np.maximum(X, Y)) * (1.0 - w_if)
+        w_cs = np.clip(1.0 - w_if - w_lk, 0.0, 1.0)
+        rgb = sum(w[..., None] * np.array(to_rgb(REGIMES[n]))
+                  for w, n in ((w_lk, "lock and key"), (w_cs, "conformational selection"), (w_if, "induced fit")))
+        return 1.0 - alpha * (1.0 - rgb)
+
+    g = np.linspace(-0.03 * top, top, 600)
+    ax.imshow(shade(*np.meshgrid(g, g)), extent=(g[0], g[-1], g[0], g[-1]), origin="lower", aspect="auto",
+              interpolation="bilinear", zorder=0)
+    # the progression as one strip: the background colour along the diagonal x = y, 0 -> ln 2
+    d = np.linspace(0, LN2, 400)
+    strip = ax.inset_axes([0.535, 0.30, 0.44, 0.035])
+    strip.imshow(1.0 - (1.0 - shade(d[None, :], d[None, :])) * (0.75 / alpha), extent=(0, LN2, 0, 1),
+                 aspect="auto", interpolation="bilinear")
+    strip.set_yticks([])
+    strip.set_xticks([js_threshold(args.lock_key_max), js_threshold(args.induced_fit_min)],
+                     [f"{lk:.2f}", f"{fit:.2f}"], fontsize=7.5)
+    strip.tick_params(length=2, pad=1)
+    strip.set_title("lock and key  →  conformational selection  →  induced fit\n(background along the diagonal x = y)",
+                    fontsize=8, pad=3)
     for name, (x, y, ha) in {"lock and key": (0.02 * top, 0.01 * top, "left"),
                              "conformational selection": (0.97 * top, 0.03 * top, "right"),
                              "induced fit": (0.6 * top, fit + 0.01 * top, "right")}.items():
         ax.text(x, y, name, color=REGIMES[name], fontsize=13, fontweight="bold", alpha=0.75, ha=ha, va="bottom", zorder=1)
-    rules = {"lock and key": f"x, y < {lk:.3f}  (bound conformer ≥ {100 * np.exp(-args.lock_key_max):.0f} % of water)",
-             "conformational selection": f"y < {fit:.3f}  (bound conformer populated in water)",
-             "induced fit": f"y ≥ {fit:.3f}  (bound conformer ≤ {100 * np.exp(-args.induced_fit_min):.0f} % of water)"}
+    rules = {"lock and key": f"x, y ≲ {lk:.2f}  (bound conformer ≳ {100 * np.exp(-args.lock_key_max):.0f} % of water)",
+             "conformational selection": "in between  (bound conformer populated in water)",
+             "induced fit": f"y ≳ {fit:.2f}  (bound conformer ≲ {100 * np.exp(-args.induced_fit_min):.0f} % of water)"}
     leg = ax.legend(handles=[Patch(color=REGIMES[n], alpha=0.35, label=f"{n}: {rules[n]}") for n in REGIMES],
-                    loc="lower right", bbox_to_anchor=(0.99, 0.08), fontsize=8, title="rules (as the cross-KL regions)",
+                    loc="lower right", bbox_to_anchor=(0.99, 0.08), fontsize=8,
+                    title=f"gradual transitions, centred on the cross-KL thresholds (width ≈ {4 * args.blend:.2f})",
                     title_fontsize=8.5, framealpha=0.9)
     ax.add_artist(leg)
     right = ax.twinx()
@@ -249,6 +276,7 @@ def main():
     ap.add_argument("--with-variants", action="store_true", help="also plot rebuilt variants such as 4erf-reduce")
     ap.add_argument("--lock-key-max", type=float, default=1.0, help="regions: cross-KL lock-and-key threshold (k_B)")
     ap.add_argument("--induced-fit-min", type=float, default=3.0, help="regions: cross-KL induced-fit threshold (k_B)")
+    ap.add_argument("--blend", type=float, default=0.045, help="regions: width of the colour transitions (JS-half units)")
     args = ap.parse_args()
     plot(args) if args.plot else run(args)
 

@@ -8,6 +8,7 @@ hdbscan,1xbo,1XBO,0.0037,0.1773,2,0.9982,0.5714,0.6137,0.0675,0.1404,3,0.9695,,0
 hdbscan,3b67,3B67,0.1865,0.0,3,0.0073,1.0,0.8299,0.0956,0.1201,2,0.9978,,0.6.5.2,lock and key,6,rotatable-bond set
 hdbscan,3qxt,3QXT,0.6767,0.0713,7,0.8233,0.7539,0.2998,0.143,0.0623,8,0.8733,,0.6.5.2,lock and key,9,rotatable-bond set
 hdbscan,3r4p,3R4P,0.5471,0.0213,9,0.0053,0.9613,0.5045,0.5522,0.063,3,0.59,,0.6.5.2,lock and key,7,rotatable-bond set
+hdbscan,3wz8,3WZ8,0.3498,0.207,5,0.97,0.6,0.3093,1.8784,0.0348,5,0.5877,,0.6.5.2,conformational selection,9,rotatable-bond set
 hdbscan,3zyu,3ZYU,0.1569,0.0249,2,0.0,0.9812,0.7992,0.1364,0.0396,2,0.1503,,0.6.5.2,lock and key,4,rotatable-bond set
 hdbscan,4ase,4ASE,0.0,0.0,2,1.0,0.0,0.5799,2.4857,0.8562,2,0.9987,,0.6.5.2,conformational selection,6,rotatable-bond set
 hdbscan,4crf,4CRF,0.0,0.0,12,1.0,0.0,0.2442,0.0759,0.0152,2,0.9998,,0.6.5.2,lock and key,7,rotatable-bond set
@@ -29,7 +30,10 @@ hdbscan,5mg2,5MG2,0.0558,0.0132,25,0.1085,0.1346,0.0871,0.0342,0.0023,22,0.178,,
 hdbscan,5mwh,5MWH,0.8116,0.0493,8,0.2765,0.5587,0.1938,0.1618,0.0211,7,0.6615,,0.6.5.2,lock and key,6,original small molecules
 hdbscan,5nlk,5NLK,0.0408,0.0,2,0.405,1.0,0.96,0.4028,0.0588,7,0.8373,,0.6.5.2,lock and key,8,rotatable-bond set
 hdbscan,5ov8,5OV8,0.7709,0.0641,10,0.3095,0.3812,0.1638,0.0494,0.0134,9,0.6972,,0.6.5.2,lock and key,6,original small molecules
+hdbscan,5vb6,5VB6,2.5943,0.0,12,0.9513,1.0,0.0747,0.9767,0.0,3,0.9938,,0.6.5.2,conformational selection,7,rotatable-bond set
 hdbscan,6cjr,6CJR,1.4069,0.0505,12,0.2647,0.3757,0.0682,0.0536,0.0147,3,0.9103,,0.6.5.2,conformational selection,4,rotatable-bond set
+hdbscan,6eog,6EOG,1.1785,0.1611,3,0.9955,0.6667,0.165,0.0466,0.0117,5,0.9858,,0.6.5.2,conformational selection,5,rotatable-bond set
+hdbscan,6eol,6EOL,0.0451,0.0,2,0.1475,1.0,0.9559,0.1603,0.0542,5,0.953,,0.6.5.2,lock and key,5,rotatable-bond set
 hdbscan,6fo5,6FO5,1.5826,0.1636,17,0.0963,0.5187,0.0469,0.3969,0.0333,8,0.8473,,0.6.5.2,conformational selection,7,rotatable-bond set
 hdbscan,6qlp,6QLP,0.0235,0.0,2,0.1403,1.0,0.9768,0.0465,0.0437,3,0.9755,,0.6.5.2,lock and key,5,rotatable-bond set
 hdbscan,6qmj,6QMJ,0.0,0.0,10,1.0,0.0,0.2084,,,0,,no cluster in the complex: complex-defined KL undefined,0.6.5.2,unclassified,9,rotatable-bond set
