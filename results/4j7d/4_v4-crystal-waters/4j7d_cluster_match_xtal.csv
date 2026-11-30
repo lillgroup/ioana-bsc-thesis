@@ -1,0 +1,9 @@
+complex,water_cluster,water_mass,rmsd_to_crystal_mean,rmsd_to_crystal_representative,dmin_to_complex_cluster,nearest_complex_cluster,hidden_by_crystal_only_at_2A
+4J7D,A,0.393233,1.048,0.716,1.083,A,False
+4J7D,B,0.385067,2.077,2.165,0.986,H,True
+4J7D,C,0.061233,1.127,1.209,1.096,C,False
+4J7D,D,0.057767,1.924,1.444,1.023,H,False
+4J7D,E,0.051533,1.154,1.219,1.013,G,False
+4J7D,F,0.046467,2.076,2.093,0.849,E,True
+4J7D,G,0.002433,1.145,1.7,1.085,C,False
+4J7D,H,0.002267,2.069,2.036,1.106,E,True
