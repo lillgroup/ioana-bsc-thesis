@@ -99,13 +99,10 @@ def main():
         ax.plot(R, 100 * a_c, color=COMPLEX, lw=2.2,
                 label=f"vs the whole bound ensemble: score {s_c:.3f}")
         ax.plot(R, 100 * a_x, color=GOLD, lw=2.2, label=f"vs the crystal only: score {s_x:.3f}")
-        ax.plot(R, 100 * a_r, color=GOLD, lw=1.4, ls="--",
-                label=f"vs the crystal only, cluster representative: score {s_r:.3f}")
         ax.set_xlabel(f"RMSD threshold r (Å)   —   scores integrate to {args.r_max:g} Å")
         for r, side in zip(MARKS, (-1, 1)):
             i = np.argmin(np.abs(R - r))
             ax.axvline(r, color="0.3", ls=":", lw=1, zorder=0)
-            ax.plot([r, r], [100 * a_x[i], 100 * a_c[i]], color="0.2", lw=2.6, solid_capstyle="butt", zorder=4)
             ax.annotate(f"{r:g} Å: {100 * a_x[i]:.0f} % → {100 * a_c[i]:.0f} %\n"
                         f"({100 * (a_c[i] - a_x[i]):.0f} % hidden)",
                         xy=(r, 50 * (a_x[i] + a_c[i])), xytext=(r + 0.10 * side, 50 * (a_x[i] + a_c[i])),
