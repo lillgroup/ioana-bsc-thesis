@@ -70,9 +70,10 @@ def main():
                       extent=(g[0], g[-1], g[0], g[-1]), origin="lower", aspect="auto",
                       interpolation="bilinear", zorder=0)
         ax.plot([0, top], [0, top], ls="--", color="0.75", lw=1, zorder=1)
-        ax.axhline(args.induced_fit_min, color="0.45", ls=":", lw=1.1, zorder=1)
-        ax.plot([0, args.lock_key_max, args.lock_key_max], [args.lock_key_max, args.lock_key_max, 0],
-                color="0.45", ls=":", lw=1.1, zorder=1)
+        if style == "gradient":          # the plain version shows the points before any boundary
+            ax.axhline(args.induced_fit_min, color="0.45", ls=":", lw=1.1, zorder=1)
+            ax.plot([0, args.lock_key_max, args.lock_key_max],
+                    [args.lock_key_max, args.lock_key_max, 0], color="0.45", ls=":", lw=1.1, zorder=1)
         ax.axhline(LN2, color="0.3", ls=(0, (1, 3)), lw=1, zorder=1)
         ax.text(top, LN2, "ln 2: no cluster shared ", fontsize=8.5, color="0.35", ha="right", va="bottom")
 
@@ -80,15 +81,13 @@ def main():
             col = REGIMES[regime]
             ax.errorbar(x, y, xerr=xe, yerr=ye, fmt="o", ms=15, color=col, ecolor="0.35",
                         elinewidth=1.1, capsize=3, mec="white", mew=1.6, zorder=5)
-            ax.annotate(f"{name}  ({cx})\n{regime}\nJS = {js:.2f}",
-                        xy=(x, y), xytext=(14, -6), textcoords="offset points", fontsize=10,
-                        color=col, fontweight="bold", va="top",
-                        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=col, alpha=0.9, lw=1))
-        if style == "plain":
+            ax.annotate(name, xy=(x, y), xytext=(15, -4), textcoords="offset points", fontsize=13,
+                        color=col, fontweight="bold", va="center")
+        if style == "gradient":
             for r, (tx, ty, ha, va) in zip(ORDER, ((0.02, 0.355, "left", "top"),
                                                    (0.66, 0.40, "right", "center"),
                                                    (0.66, 0.665, "right", "bottom"))):
-                ax.text(tx, ty, r, color=REGIMES[r], fontsize=11, fontweight="bold", alpha=0.55,
+                ax.text(tx, ty, r, color=REGIMES[r], fontsize=11, fontweight="bold", alpha=0.65,
                         ha=ha, va=va)
         ax.set_xlim(-0.02, top)
         ax.set_ylim(-0.02, top)
@@ -97,11 +96,10 @@ def main():
                       "how much of the bound conformer is missing from water", fontsize=11)
         ax.grid(alpha=0.25, zorder=1)
         ax.set_axisbelow(True)
-        ax.set_title("Three ligands, three binding regimes\n"
-                     "Jensen-Shannon divergence in its two halves, joint barrier-cut clustering of "
-                     "water + complex frames\n"
-                     f"dotted lines: lock and key below {args.lock_key_max:g} on both axes, "
-                     f"induced fit above {args.induced_fit_min:g}; bars = block SE",
+        ax.set_title("Three ligands on the Jensen-Shannon plane\n"
+                     "joint barrier-cut clustering of water + complex frames; bars = block SE"
+                     + (f"\ndotted lines: lock and key below {args.lock_key_max:g} on both axes, "
+                        f"induced fit above {args.induced_fit_min:g}" if style == "gradient" else ""),
                      fontsize=10)
         suffix = "" if style == "plain" else "_gradient"
         p = f"{args.out}/js_three_examples{suffix}.png"
