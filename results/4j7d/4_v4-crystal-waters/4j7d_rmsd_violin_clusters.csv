@@ -4,3 +4,9 @@ complex,cluster,mass,median_rmsd,q25,q75,crystal_cluster,central_frame
 4J7D,C,0.0686,0.549,0.474,0.627,False,6713
 4J7D,D,0.0573,1.014,0.581,1.233,False,5844
 4J7D,E,0.0167,2.163,2.127,2.202,False,19726
+water vs 4J7D,A,0.3932,1.094,0.814,1.301,True,28252
+water vs 4J7D,B,0.3851,2.128,1.914,2.261,False,28081
+water vs 4J7D,C,0.0612,1.196,0.83,1.394,False,20025
+water vs 4J7D,D,0.0578,1.884,1.688,2.197,False,3066
+water vs 4J7D,E,0.0515,1.177,1.025,1.32,False,8556
+water vs 4J7D,F,0.0465,2.098,1.962,2.2,False,22242

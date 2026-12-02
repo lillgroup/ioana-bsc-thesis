@@ -11,7 +11,12 @@ left out (titles say how much; if fewer than 2 reach it, the 15 largest are show
 each crystal falls in is marked gold on both axes (cluster_cut's crystal assignment).
 Both ensembles in the water ligand's atom order (kl_cross.ensembles), so the RMSD compares the same atoms.
 
+--cut-suffix picks the barrier-cut resolution: "" is kT_cut 1 (<system>-cut), "-kT2" is kT_cut 2
+(<system>-cut-kT2), and so on. kT_cut 1 splits on barriers of about thermal energy and oversplits the
+flexible ligands, so the coarser cuts are the robustness check.
+
   python -I cross_cluster_rmsd.py --name folic-acid     -> results/<name>/<version>/<name>_<label>_cut_cross_rmsd.png/.csv
+  python -I cross_cluster_rmsd.py --name 4j7d --cut-suffix -kT2   -> ..._cut_kT2_cross_rmsd.png/.csv
 """
 import argparse
 import json
@@ -53,8 +58,11 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--min-mass", type=float, default=0.01)
     ap.add_argument("--max-per-cluster", type=int, default=400)
+    ap.add_argument("--cut-suffix", default="", help='"" = kT_cut 1, "-kT2" = kT_cut 2, "-kT3" = kT_cut 3')
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     args = ap.parse_args()
+    tag = args.cut_suffix.replace("-", "_")          # "-kT2" -> "_kT2", "" -> ""
+    kt = args.cut_suffix.lstrip("-") or "kT1"
     man = json.load(open(f"{WORK}/{args.name}/manifest.json"))
     mol = Chem.SDMolSupplier(man["water"]["sdf"], removeHs=False)[0]
     heavy = heavy_atoms(mol)
@@ -66,8 +74,10 @@ def main():
         tw, tc, _, _ = ensembles(man, c)
         Xw = tw.xyz[:, heavy, :] * 10.0                   # both in the water ligand's atom order, A
         Xp = tc.xyz[:, heavy, :] * 10.0
-        lw, cw, rest_w, nw, xw = clusters(f"{WORK}/{args.name}/water-cut", tw.n_frames, args.min_mass)
-        lp, cp, rest_p, np_, xp = clusters(f"{WORK}/{args.name}/{c['label']}-cut", tc.n_frames, args.min_mass)
+        lw, cw, rest_w, nw, xw = clusters(f"{WORK}/{args.name}/water-cut{args.cut_suffix}",
+                                          tw.n_frames, args.min_mass)
+        lp, cp, rest_p, np_, xp = clusters(f"{WORK}/{args.name}/{c['label']}-cut{args.cut_suffix}",
+                                           tc.n_frames, args.min_mass)
         pick = lambda lab, n: (lambda idx: idx if len(idx) <= args.max_per_cluster else
                                np.sort(rng.choice(idx, args.max_per_cluster, replace=False)))(np.flatnonzero(lab == n))
         W = {n: Xw[pick(lw, n)] for n, _ in cw}
@@ -78,13 +88,13 @@ def main():
             for j, (b, _) in enumerate(cw):
                 d = symmetric_rmsd(P[a], W[b], ops, workers=args.workers)
                 mean[i, j], std[i, j] = d.mean(), d.std()
-        stem = f"{outdir}/{args.name}_{c['label']}_cut_cross_rmsd"
+        stem = f"{outdir}/{args.name}_{c['label']}_cut{tag}_cross_rmsd"
         pd.DataFrame([{"complex_cluster": a, "complex_mass": round(ma, 5), "water_cluster": b, "water_mass": round(mb, 5),
                        "rmsd_mean": round(mean[i, j], 4), "rmsd_std": round(std[i, j], 4)}
                       for i, (a, ma) in enumerate(cp) for j, (b, mb) in enumerate(cw)]).to_csv(stem + ".csv", index=False)
 
         nr, nc = mean.shape
-        fig, ax = plt.subplots(figsize=(3.5 + 0.62 * nc, 2.6 + 0.5 * nr), layout="constrained")
+        fig, ax = plt.subplots(figsize=(max(8.4, 3.5 + 0.62 * nc), 2.9 + 0.5 * nr), layout="constrained")
         im = ax.imshow(mean, cmap="viridis", vmin=0, aspect="auto")
         if nc <= 25:
             for i in range(nr):
@@ -104,9 +114,11 @@ def main():
         ax.set_xlabel(f"water clusters (barrier cuts), largest first: {nc} of {nw} shown, the rest hold {100 * rest_w:.1f} %")
         ax.set_ylabel(f"{c['label']} complex clusters, largest first\n{nr} of {np_} shown, the rest hold {100 * rest_p:.1f} %")
         fig.colorbar(im, ax=ax, shrink=0.8, label="mean heavy-atom RMSD (Å), symmetry-corrected")
-        fig.suptitle(f"{args.name}: bound vs free conformers, cluster by cluster ({c['label']} complex frames x water frames)\n"
-                     f"gold = cluster the crystal falls in; at most {args.max_per_cluster} frames per cluster; "
-                     f"clusters >= {100 * args.min_mass:g} % of their run", fontsize=10)
+        fig.suptitle(f"{args.name}: bound vs free conformers, cluster by cluster\n"
+                     f"{c['label']} complex frames × water frames, barrier cuts at {kt}\n"
+                     f"gold = cluster the crystal falls in; at most {args.max_per_cluster} frames "
+                     f"per cluster; clusters ≥ {100 * args.min_mass:g} % of their run",
+                     fontsize=9.5 if nc < 8 else 10)
         fig.savefig(stem + ".png", dpi=150)
         plt.close(fig)
         best = mean.min(axis=1)

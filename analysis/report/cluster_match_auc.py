@@ -68,8 +68,8 @@ def run(args):
     rows, curves = [], {}
     for c in man["complexes"]:
         tw, tc, _, _ = ensembles(man, c)
-        lw = labels(f"{WORK}/{args.name}/water-cut", tw.n_frames)
-        lp = labels(f"{WORK}/{args.name}/{c['label']}-cut", tc.n_frames)
+        lw = labels(f"{WORK}/{args.name}/water-cut{args.cut_suffix}", tw.n_frames)
+        lp = labels(f"{WORK}/{args.name}/{c['label']}-cut{args.cut_suffix}", tc.n_frames)
         sw, sp = sample(lw, args.per_cluster, rng), sample(lp, args.per_cluster, rng)
         wn, pn = list(sw), list(sp)
         iw = np.concatenate([sw[k] for k in wn]); ip = np.concatenate([sp[k] for k in pn])
@@ -92,12 +92,13 @@ def run(args):
         print(f"{args.name} {c['label']}: {len(wn)} water x {len(pn)} complex clusters, {len(iw)} x {len(ip)} frames; "
               f"score {score:.3f} (r_max {args.r_max:g} A), 50 % of water matched below {r50:.2f} A, "
               f"min dmin {dmin.min():.2f} A", flush=True)
-    stem = os.path.join(REPO, "results", args.name, man["version"], f"{args.name}_cluster_match")
+    tag = args.cut_suffix.replace("-", "_")
+    stem = os.path.join(REPO, "results", args.name, man["version"], f"{args.name}_cluster_match{tag}")
     df = pd.DataFrame(rows)
     df.to_csv(stem + ".csv", index=False)
     pd.DataFrame([{"ligand": args.name, "complex": k, "score": round(s, 4), "r_max": args.r_max,
                    "r50": round(float(R[np.argmax(a >= 0.5)]), 3)} for k, (a, s) in curves.items()]).to_csv(
-        f"{args.out}/data/cluster_match_{args.name}.csv", index=False)
+        f"{args.out}/data{tag}/cluster_match_{args.name}.csv", index=False)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -163,9 +164,10 @@ def main():
     ap.add_argument("--per-cluster", type=int, default=20)
     ap.add_argument("--r-max", type=float, default=10.0)
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("--cut-suffix", default="", help='"" = kT_cut 1, "-kT2" = kT_cut 2, "-kT3" = kT_cut 3')
     ap.add_argument("--out", default=OUT)
     args = ap.parse_args()
-    os.makedirs(f"{args.out}/data", exist_ok=True)
+    os.makedirs(f"{args.out}/data{args.cut_suffix.replace('-', '_')}", exist_ok=True)
     plot(args) if args.plot else run(args)
 
 

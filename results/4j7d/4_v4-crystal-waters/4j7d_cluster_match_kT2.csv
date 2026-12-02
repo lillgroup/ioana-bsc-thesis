@@ -1,0 +1,6 @@
+complex,water_cluster,water_mass,dmin_rmsd,best_complex_cluster,best_complex_mass
+4J7D,A,0.4472,1.0047,A,0.84785
+4J7D,B,0.431533,1.0834,B,0.1355
+4J7D,C,0.061233,1.0872,A,0.84785
+4J7D,D,0.057767,1.1688,B,0.1355
+4J7D,E,0.002267,1.0648,C,0.01665

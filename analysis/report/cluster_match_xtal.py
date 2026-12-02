@@ -46,13 +46,16 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--r-max", type=float, default=10.0, help="integration range of the score")
     ap.add_argument("--x-max", type=float, default=4.0, help="plotted RMSD range")
+    ap.add_argument("--cut-suffix", default="", help='"" = kT_cut 1, "-kT2" = kT_cut 2, "-kT3" = kT_cut 3')
     args = ap.parse_args()
     man = json.load(open(f"{WORK}/{args.name}/manifest.json"))
     if not man["complexes"]:
         sys.exit("no complex: nothing to compare")
-    stem = os.path.join(REPO, "results", args.name, man["version"], f"{args.name}_cluster_match")
+    tag = args.cut_suffix.replace("-", "_")
+    kt = args.cut_suffix.lstrip("-") or "kT_cut 1"
+    stem = os.path.join(REPO, "results", args.name, man["version"], f"{args.name}_cluster_match{tag}")
 
-    cut = f"{WORK}/{args.name}/water-cut"
+    cut = f"{WORK}/{args.name}/water-cut{args.cut_suffix}"
     lab = pd.read_csv(f"{cut}/labels.csv", keep_default_na=False, dtype={"cluster": str})["cluster"].to_numpy()
     groups = pd.read_csv(f"{cut}/groups.csv", keep_default_na=False, dtype={"cluster": str}).set_index("cluster")
     match = pd.read_csv(stem + ".csv", dtype={"water_cluster": str, "best_complex_cluster": str},
@@ -115,7 +118,7 @@ def main():
         ax.set_title(f"{label} complex", fontsize=10)
     axes[0][0].set_ylabel("water population counted as bioactive (%)")
     fig.suptitle(f"{args.name}: what counts as bioactive depends on the reference\n"
-                 "water barrier-cut clusters (kT_cut 1, all of them); mean symmetry-corrected heavy-atom RMSD;\n"
+                 f"water barrier-cut clusters ({kt}, all of them); mean symmetry-corrected heavy-atom RMSD;\n"
                  "dotted lines = the 1.2 and 2 Å cutoffs used for the crystal reference in the literature",
                  fontsize=10)
     pd.DataFrame(rows).to_csv(stem + "_xtal.csv", index=False)

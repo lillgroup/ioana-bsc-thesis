@@ -92,10 +92,63 @@ def cut_assign(r, Y):
     return out
 
 
+def cut_reach(r, y_deg):
+    """Every leaf cluster one row (degrees, may hold NaN) can reach in the cut tree. Same cut rule as
+    cut_assign, but where the cut coordinate is undefined -- a torsion through an H the crystal does
+    not resolve -- BOTH children are followed instead of giving up, so an undefined coordinate narrows
+    the answer as far as the defined ones allow. Returns (set of clusters, n undefined cuts met)."""
+    tree = {nd["node"]: nd for nd in r["tree"]}
+    col = {name: j for j, name in enumerate(r["coordinates"])}
+    root = next(i for i, nd in tree.items() if nd["parent"] is None)
+    out, undef, stack = set(), 0, [root]
+    while stack:
+        i = stack.pop()
+        if not tree[i]["children"]:
+            out.add(int(tree[i]["cluster"]))
+            continue
+        cut = tree[i]["cut"]
+        x = y_deg[col[cut["coordinate"]]]
+        if not np.isfinite(x):
+            undef += 1
+            stack.extend(tree[i]["children"])
+            continue
+        if cut["kind"] == "periodic":
+            c1, c2 = cut["positions_degrees"]
+            first = (x - c1) % 360.0 < (c2 - c1) % 360.0
+        else:
+            lo = tree[i]["box_degrees"][cut["coordinate"]][0]
+            first = (x - lo) % 360.0 < (cut["positions_degrees"][0] - lo) % 360.0
+        stack.append(tree[i]["children"][0 if first else 1])
+    return out, undef
+
+
+def cluster_centres(r):
+    """Circular mean of each cluster in the cut coordinates (degrees): {cluster: vector}."""
+    Y = np.asarray(r["coordinate_values"], float)              # radians, frames x cut coordinates
+    lab = np.asarray(r["labels"])
+    return {int(c): np.degrees(np.angle(np.exp(1j * Y[lab == c]).mean(axis=0)))
+            for c in np.unique(lab)}
+
+
+def coord_distance(y_deg, centre_deg):
+    """Mean |wrapped difference| (degrees) over the coordinates the row defines."""
+    d = np.abs((y_deg - centre_deg + 180.0) % 360.0 - 180.0)
+    ok = np.isfinite(d)
+    return float(d[ok].mean()) if ok.any() else np.inf
+
+
 def crystal_cluster(fit, r, rows):
     """The cluster a crystal ligand falls in: its cut coordinates (MD-tools' _invariant_coordinates on
     the crystal's angle rows -- every atom assignment, which the invariants do not distinguish) walked
-    down the cut tree. Returns (cluster or None, note)."""
+    down the cut tree. Always returns a cluster, with a note saying how it was reached:
+      ""                      one leaf, every atom assignment agrees and every cut was defined
+      "marginalised ..."      a cut was on a coordinate the crystal does not define (through H), but
+                              all the branches below it end in the same cluster
+      "nearest centre ..."    several clusters remain (undefined cuts and/or atom assignments landing
+                              in different leaves); the one whose circular mean in the cut coordinates
+                              is closest to the crystal wins, and the note carries the runner-up so the
+                              margin is auditable.
+    Returns (cluster, note)."""
     from types import SimpleNamespace
     from md_tools.analysis._t_cut import _invariant_coordinates
     proxy = SimpleNamespace(n_torsions_=fit.n_torsions_, names=fit.names, symmetry=fit.symmetry,
@@ -103,14 +156,37 @@ def crystal_cluster(fit, r, rows):
     with np.errstate(invalid="ignore"):
         Y, cname, _, _ = _invariant_coordinates(proxy, r["settings"]["z_min"])
     if list(cname) != list(r["coordinates"]):
-        return None, f"cut coordinates differ ({cname})"
-    found = set(int(c) for c in cut_assign(r, Y))
-    if found == {-1} or -1 in found and len(found) == 1:
-        return None, "a cut on its way is on a coordinate the crystal does not define (through H)"
-    found.discard(-1)
-    if len(found) > 1:
-        return None, f"its atom assignments fall in different clusters ({', '.join(group_name(c) for c in sorted(found))})"
-    return found.pop(), ""
+        return None, f"cut coordinates differ ({cname})", {}
+    centres = cluster_centres(r)
+    best, undef_total = {}, 0
+    for y in np.degrees(Y):                       # one row per symmetry-equivalent atom assignment
+        reach, undef = cut_reach(r, y)
+        undef_total = max(undef_total, undef)
+        for c in reach:
+            d = coord_distance(y, centres[c])
+            if c not in best or d < best[c]:
+                best[c] = d
+    if not best:
+        return None, "the cut tree has no leaf for it", {}
+    ranked = sorted(best.items(), key=lambda kv: kv[1])
+    c, d = ranked[0]
+    info = {"n_candidates": len(ranked), "undefined_cuts": int(undef_total),
+            "candidates": [group_name(k) for k, _ in ranked[:10]],
+            "distance_deg": round(float(d), 2)}
+    if len(ranked) == 1:
+        info["how"] = "exact" if not undef_total else "marginalised"
+        return c, ("" if not undef_total else
+                   f"marginalised over {undef_total} cut(s) on a coordinate the crystal does not "
+                   f"define (through H); every branch ends in {group_name(c)}"), info
+    c2, d2 = ranked[1]
+    info.update(how="nearest centre", runner_up=group_name(c2), runner_up_deg=round(float(d2), 2),
+                margin_deg=round(float(d2 - d), 2))
+    why = (f"{len(ranked)} candidate clusters ({', '.join(group_name(k) for k, _ in ranked)})"
+           + (f" after marginalising {undef_total} undefined cut(s)" if undef_total else
+              " from different atom assignments")
+           + f"; nearest centre in the cut coordinates: {group_name(c)} at {d:.1f} deg "
+             f"vs {group_name(c2)} at {d2:.1f} deg (margin {d2 - d:.1f} deg)")
+    return c, why, info
 
 
 def main():
@@ -217,8 +293,8 @@ def main():
     # crystal -> cluster (gold frame, as cluster_prune's assign_reference in the HDBSCAN figures)
     best, crystal_notes, assignment = {}, [], {}
     for label, rows_c in crystal_rows.items():
-        c, why = crystal_cluster(fit, r, rows_c)
-        assignment[label] = {"cluster": None if c is None else group_name(c), "note": why}
+        c, why, info = crystal_cluster(fit, r, rows_c)
+        assignment[label] = {"cluster": None if c is None else group_name(c), "note": why, **info}
         if c is None:
             crystal_notes.append(f"crystal {label}: not placed ({why})")
         elif c in shown:
