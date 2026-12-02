@@ -23,6 +23,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import to_rgb
 from matplotlib.lines import Line2D
 from scipy.stats import spearmanr
 
@@ -35,10 +36,25 @@ SHORT = {"lock and key": "lock\nand key", "conformational selection": "conformat
          "induced fit": "induced\nfit"}
 
 
+def blend(score, lk_min, if_max, width, alpha=1.0):
+    """RGB of the regime mixture at a cluster-match score, as regime_auc_allocation: sigmoid
+    membership of each regime instead of hard bands, because the thresholds are round numbers on a
+    continuum. alpha < 1 washes the colour out towards white."""
+    s = np.asarray(score, float)
+    step = lambda d: 1.0 / (1.0 + np.exp(-d / width))
+    w_lk = step(s - lk_min)
+    w_if = step(if_max - s) * (1.0 - w_lk)
+    w_cs = np.clip(1.0 - w_lk - w_if, 0.0, 1.0)
+    rgb = sum(w[..., None] * np.array(to_rgb(REGIMES[n])) for w, n in zip((w_lk, w_cs, w_if), ORDER))
+    return 1.0 - alpha * (1.0 - rgb)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--lk-min", type=float, default=0.88, help="AUC at or above this = lock and key")
     ap.add_argument("--if-max", type=float, default=0.80, help="AUC below this = induced fit")
+    ap.add_argument("--blend", type=float, default=0.018,
+                    help="width of the AUC regime transitions (as regime_auc_allocation)")
     ap.add_argument("--out", default=OUT)
     args = ap.parse_args()
 
@@ -65,14 +81,17 @@ def main():
     gs = fig.add_gridspec(1, 2, width_ratios=[2.45, 1.0])
     ax = fig.add_subplot(gs[0, 0])
 
-    # horizontal bands = the AUC definition
+    # the AUC definition as a vertical gradient, not three hard bands
     lo, hi = 0.615, 0.985
-    for r, (y0, y1) in zip(ORDER, ((args.lk_min, hi), (args.if_max, args.lk_min), (lo, args.if_max))):
-        ax.axhspan(y0, y1, color=REGIMES[r], alpha=0.085, lw=0, zorder=0)
-        ax.text(0.012, (y0 + y1) / 2, SHORT[r].replace("\n", " "), transform=ax.get_yaxis_transform(),
-                color=REGIMES[r], fontsize=9.5, fontweight="bold", alpha=0.85, va="center", ha="left")
+    grad = blend(np.linspace(lo, hi, 600), args.lk_min, args.if_max, args.blend, alpha=0.26)[:, None, :]
+    ax.imshow(grad, extent=(-0.02, 0.72, lo, hi), origin="lower", aspect="auto",
+              interpolation="bilinear", zorder=0)
+    for r, y in zip(ORDER, ((args.lk_min + hi) / 2, (args.if_max + args.lk_min) / 2,
+                            (lo + args.if_max) / 2)):
+        ax.text(0.012, y, SHORT[r].replace("\n", " "), transform=ax.get_yaxis_transform(),
+                color=REGIMES[r], fontsize=9.5, fontweight="bold", alpha=0.9, va="center", ha="left")
     for y in (args.lk_min, args.if_max):
-        ax.axhline(y, color="0.45", ls="--", lw=1, zorder=1)
+        ax.axhline(y, color="0.45", ls=":", lw=1, zorder=1)
         ax.text(0.998, y, f"AUC {y:g}", transform=ax.get_yaxis_transform(), fontsize=8.5,
                 color="0.35", ha="right", va="bottom")
 
@@ -98,7 +117,8 @@ def main():
                        for r in ORDER]
               + [Line2D([], [], ls="", marker="o", ms=9, mfc="0.6", mec="white", label="the two agree"),
                  Line2D([], [], ls="", marker="X", ms=11, mfc="0.6", mec="0.15", label="they disagree")],
-              loc="lower left", fontsize=9, title="marker colour = JS definition;  band = AUC definition",
+              loc="lower left", fontsize=9,
+              title="marker colour = JS definition;  background = AUC definition",
               title_fontsize=9, framealpha=0.92)
 
     cax = fig.add_subplot(gs[0, 1])
