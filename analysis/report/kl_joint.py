@@ -213,9 +213,10 @@ def plot(args):
         for _, r in df.iterrows():
             ax.errorbar(r[xcol], r[ycol], xerr=r[f"{xcol}_se"], yerr=r[f"{ycol}_se"], fmt="o", ms=10,
                         mfc=cmap(norm(r.rot_bonds)), mec="k", mew=1, ecolor="0.25", elinewidth=1, capsize=3, zorder=4)
-            mark = "*" if star is not None and star(r) else ""
-            ax.annotate(point_label(df, r) + mark, (r[xcol], r[ycol]), textcoords="offset points", xytext=(7, 4),
-                        fontsize=8.5, zorder=5)
+            if not args.no_point_labels:
+                mark = "*" if star is not None and star(r) else ""
+                ax.annotate(point_label(df, r) + mark, (r[xcol], r[ycol]), textcoords="offset points",
+                            xytext=(7, 4), fontsize=8.5, zorder=5)
         ax.set_xlim(-0.03 * top, top)
         ax.set_ylim(0, top)
         ax.grid(alpha=0.3)
@@ -230,7 +231,8 @@ def plot(args):
     ax.set_title(f"Bound vs free ligand ensemble on ONE joint clustering\n{sub}\n* > 1 % of one ensemble in clusters "
                  f"the other never visits: those clusters carry a 0.5-frame pseudocount", fontsize=10)
     colourbar(fig, ax)
-    fig.savefig(f"{args.out}/kl_joint_cut.png", dpi=150)
+    clean = "_clean" if args.no_point_labels else ""
+    fig.savefig(f"{args.out}/kl_joint_cut{clean}.png", dpi=150)
     plt.close(fig)
 
     # 2. JS halves: KL(w||m) vs KL(p||m), both in [0, ln 2]; plain and with the regime regions
@@ -246,7 +248,7 @@ def plot(args):
         ax.set_ylabel(r"KL($\pi^{protein}\,\|\,m$)  (k$_B$)")
         ax.set_title("Jensen-Shannon divergence in its two halves, JS = (x + y)/2\n" + sub, fontsize=10)
         colourbar(fig, ax)
-        fig.savefig(f"{args.out}/js_joint_halves_cut{'_regions' if regions else ''}.png", dpi=150)
+        fig.savefig(f"{args.out}/js_joint_halves_cut{'_regions' if regions else ''}{clean}.png", dpi=150)
         plt.close(fig)
 
     # 3. JS ranked
@@ -262,7 +264,7 @@ def plot(args):
     ax.grid(alpha=0.3, axis="x")
     ax.set_title("Jensen-Shannon divergence, bound vs free ligand ensemble\n" + sub, fontsize=9.5)
     colourbar(fig, ax)
-    fig.savefig(f"{args.out}/js_joint_ranked_cut.png", dpi=150)
+    fig.savefig(f"{args.out}/js_joint_ranked_cut{clean}.png", dpi=150)
     plt.close(fig)
     print(f"wrote {args.out}/kl_joint_cut.png, js_joint_halves_cut.png, js_joint_ranked_cut.png, data/kl_joint_cut.csv")
 
@@ -277,6 +279,9 @@ def main():
     ap.add_argument("--lock-key-max", type=float, default=1.0, help="regions: cross-KL lock-and-key threshold (k_B)")
     ap.add_argument("--induced-fit-min", type=float, default=3.0, help="regions: cross-KL induced-fit threshold (k_B)")
     ap.add_argument("--blend", type=float, default=0.045, help="regions: width of the colour transitions (JS-half units)")
+    ap.add_argument("--no-point-labels", action="store_true",
+                    help="scatters: draw the points only, no compound names (the 46 labels collide "
+                         "badly near the diagonal). Writes *_clean.png so the labelled ones survive.")
     args = ap.parse_args()
     plot(args) if args.plot else run(args)
 
