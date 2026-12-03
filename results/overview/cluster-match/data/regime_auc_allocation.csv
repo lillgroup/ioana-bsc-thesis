@@ -2,46 +2,46 @@ ligand,complex,score,r_max,r50,rot_bonds,label,regime_auc,w_lock_and_key,w_confo
 4p6w,4P6W,0.9616,10.0,0.395,4,4p6w,lock and key,0.989,0.011,0.0
 5mg2,5MG2,0.9512,10.0,0.495,4,5mg2,lock and key,0.981,0.019,0.0
 3zyu,3ZYU,0.9408,10.0,0.48,4,3zyu,lock and key,0.967,0.033,0.0
-4ibb,4IBB,0.9164,10.0,0.855,6,4ibb,lock and key,0.883,0.117,0.0
-3r4p,3R4P,0.9017,10.0,0.935,7,3r4p,lock and key,0.77,0.23,0.001
+1l8g,1L8G,0.8586,10.0,1.21,4,1l8g,conformational selection,0.233,0.738,0.028
+1j17,1J17,0.8148,10.0,1.875,4,1j17,conformational selection,0.026,0.677,0.297
+6cjr,6CJR,0.7926,10.0,2.05,4,6cjr,induced fit,0.008,0.396,0.597
+4k9y,4K9Y,0.7645,10.0,2.81,4,4k9y,induced fit,0.002,0.122,0.876
 4j7d,4J7D,0.8971,10.0,1.025,5,4j7d,lock and key,0.721,0.278,0.001
-4erf,4ERF,0.8832,10.0,1.425,7,4erf,lock and key,0.544,0.451,0.004
 6eog,6EOG,0.8807,10.0,1.21,5,6eog,lock and key,0.51,0.485,0.005
-4luz,4LUZ,0.8754,10.0,1.295,8,4luz,conformational selection,0.436,0.555,0.008
 6qlp,6QLP,0.8687,10.0,1.555,5,6qlp,conformational selection,0.348,0.638,0.014
 6eol,6EOL,0.8651,10.0,1.65,5,6eol,conformational selection,0.304,0.678,0.018
-1l8g,1L8G,0.8586,10.0,1.21,4,1l8g,conformational selection,0.233,0.738,0.028
-3wz8,3WZ8,0.8535,10.0,1.33,9,3wz8,conformational selection,0.187,0.774,0.04
+4ibi,4IBI,0.8316,10.0,1.95,5,4ibi,conformational selection,0.064,0.798,0.138
+4ibk,4IBK,0.8245,10.0,1.74,5,4ibk,conformational selection,0.044,0.761,0.195
+6s56,6S56,0.7997,10.0,2.445,5,6s56,induced fit,0.011,0.49,0.498
+4ibj,4IBJ,0.7934,10.0,1.995,5,4ibj,induced fit,0.008,0.406,0.586
+4ibb,4IBB,0.9164,10.0,0.855,6,4ibb,lock and key,0.883,0.117,0.0
 5h9r,5H9R,0.8532,10.0,1.63,6,5h9r,conformational selection,0.184,0.776,0.04
 5ov8,5OV8,0.8517,10.0,1.23,6,5ov8,conformational selection,0.172,0.784,0.044
 5mwh,5MWH,0.8425,10.0,1.265,6,5mwh,conformational selection,0.111,0.813,0.077
-4r4o,4R4O,0.8393,10.0,1.57,8,4r4o,conformational selection,0.094,0.814,0.092
 4x5p,4X5P,0.8388,10.0,1.765,6,4x5p,conformational selection,0.092,0.814,0.094
-4kn0,4KN0,0.8329,10.0,1.78,9,4kn0,conformational selection,0.068,0.803,0.129
-4ibi,4IBI,0.8316,10.0,1.95,5,4ibi,conformational selection,0.064,0.798,0.138
-folic-acid,3QL3,0.8307,10.0,1.645,9,folic-acid 3QL3,conformational selection,0.061,0.795,0.144
-5nlk,5NLK,0.8258,10.0,1.74,8,5nlk,conformational selection,0.047,0.77,0.184
-3qxt,3QXT,0.8255,10.0,1.62,9,3qxt,conformational selection,0.046,0.768,0.186
-4ibk,4IBK,0.8245,10.0,1.74,5,4ibk,conformational selection,0.044,0.761,0.195
 3b67,3B67,0.8178,10.0,1.955,6,3b67,conformational selection,0.031,0.707,0.263
-1fkh,1FKH,0.8161,10.0,1.58,9,1fkh,conformational selection,0.028,0.69,0.282
-1j17,1J17,0.8148,10.0,1.875,4,1j17,conformational selection,0.026,0.677,0.297
-1xbo,1XBO,0.8147,10.0,1.875,8,1xbo,conformational selection,0.026,0.676,0.299
-folic-acid,4LRH,0.8123,10.0,1.9,9,folic-acid 4LRH,conformational selection,0.023,0.649,0.328
-4jfm,4JFM,0.8064,10.0,2.07,9,4jfm,conformational selection,0.016,0.578,0.405
-1eld,1ELD,0.8017,10.0,1.925,7,1eld,conformational selection,0.013,0.517,0.47
-6qge,6QGE,0.8012,10.0,1.975,9,6qge,conformational selection,0.012,0.51,0.477
 4ase,4ASE,0.8009,10.0,1.765,6,4ase,conformational selection,0.012,0.506,0.482
-6s56,6S56,0.7997,10.0,2.445,5,6s56,induced fit,0.011,0.49,0.498
+6r8o,6R8O,0.7174,10.0,2.945,6,6r8o,induced fit,0.0,0.01,0.99
+3r4p,3R4P,0.9017,10.0,0.935,7,3r4p,lock and key,0.77,0.23,0.001
+4erf,4ERF,0.8832,10.0,1.425,7,4erf,lock and key,0.544,0.451,0.004
+1eld,1ELD,0.8017,10.0,1.925,7,1eld,conformational selection,0.013,0.517,0.47
 1rd4,1RD4,0.795,10.0,2.05,7,1rd4,induced fit,0.009,0.427,0.564
-4ibj,4IBJ,0.7934,10.0,1.995,5,4ibj,induced fit,0.008,0.406,0.586
-6cjr,6CJR,0.7926,10.0,2.05,4,6cjr,induced fit,0.008,0.396,0.597
 6fo5,6FO5,0.7915,10.0,2.11,7,6fo5,induced fit,0.007,0.381,0.611
 6qmk,6QMK,0.7715,10.0,2.665,7,6qmk,induced fit,0.002,0.17,0.828
-4k9y,4K9Y,0.7645,10.0,2.81,4,4k9y,induced fit,0.002,0.122,0.876
-4jfk,4JFK,0.7595,10.0,2.49,8,4jfk,induced fit,0.001,0.095,0.904
-5fnt,5FNT,0.7378,10.0,2.55,8,5fnt,induced fit,0.0,0.031,0.969
-6qmj,6QMJ,0.7342,10.0,2.725,9,6qmj,induced fit,0.0,0.025,0.975
-6r8o,6R8O,0.7174,10.0,2.945,6,6r8o,induced fit,0.0,0.01,0.99
 5vb6,5VB6,0.6948,10.0,3.25,7,5vb6,induced fit,0.0,0.003,0.997
 4crf,4CRF,0.6371,10.0,3.57,7,4crf,induced fit,0.0,0.0,1.0
+4luz,4LUZ,0.8754,10.0,1.295,8,4luz,conformational selection,0.436,0.555,0.008
+4r4o,4R4O,0.8393,10.0,1.57,8,4r4o,conformational selection,0.094,0.814,0.092
+5nlk,5NLK,0.8258,10.0,1.74,8,5nlk,conformational selection,0.047,0.77,0.184
+1xbo,1XBO,0.8147,10.0,1.875,8,1xbo,conformational selection,0.026,0.676,0.299
+4jfk,4JFK,0.7595,10.0,2.49,8,4jfk,induced fit,0.001,0.095,0.904
+5fnt,5FNT,0.7378,10.0,2.55,8,5fnt,induced fit,0.0,0.031,0.969
+3wz8,3WZ8,0.8535,10.0,1.33,9,3wz8,conformational selection,0.187,0.774,0.04
+4kn0,4KN0,0.8329,10.0,1.78,9,4kn0,conformational selection,0.068,0.803,0.129
+folic-acid,3QL3,0.8307,10.0,1.645,9,3ql3,conformational selection,0.061,0.795,0.144
+3qxt,3QXT,0.8255,10.0,1.62,9,3qxt,conformational selection,0.046,0.768,0.186
+1fkh,1FKH,0.8161,10.0,1.58,9,1fkh,conformational selection,0.028,0.69,0.282
+folic-acid,4LRH,0.8123,10.0,1.9,9,4lrh,conformational selection,0.023,0.649,0.328
+4jfm,4JFM,0.8064,10.0,2.07,9,4jfm,conformational selection,0.016,0.578,0.405
+6qge,6QGE,0.8012,10.0,1.975,9,6qge,conformational selection,0.012,0.51,0.477
+6qmj,6QMJ,0.7342,10.0,2.725,9,6qmj,induced fit,0.0,0.025,0.975

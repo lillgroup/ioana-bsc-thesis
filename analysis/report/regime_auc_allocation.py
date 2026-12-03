@@ -53,12 +53,15 @@ def main():
     args = ap.parse_args()
 
     d = pd.read_csv(f"{args.out}/data/cluster_match_all.csv")
+    n_per_ligand = d.ligand.value_counts()
+    d["label"] = [r.complex.lower() if n_per_ligand[r.ligand] > 1 else r.ligand   # folic acid -> 3ql3, 4lrh
+                  for r in d.itertuples()]
     d["regime_auc"] = np.where(d.score >= args.lk_min, ORDER[0],
                                np.where(d.score < args.if_max, ORDER[2], ORDER[1]))
     w_lk, w_cs, w_if = weights(d.score.to_numpy(), args)
     for n, w in zip(("w_lock_and_key", "w_conformational_selection", "w_induced_fit"), (w_lk, w_cs, w_if)):
         d[n] = w.round(3)
-    d = d.sort_values("score", ascending=False).reset_index(drop=True)
+    d = d.sort_values(["rot_bonds", "score"], ascending=[True, False]).reset_index(drop=True)
     n = d.regime_auc.value_counts()
     for r in ORDER:
         s = d[d.regime_auc == r].score
@@ -86,6 +89,14 @@ def main():
         for c in (args.if_max, args.lk_min):
             ax.axvline(c, color="0.4", ls=":", lw=1, zorder=1)
             ax.text(c, -1.0, f"{c:g}", fontsize=8.6, color="0.3", ha="center", va="bottom")
+        rb = part.rot_bonds.to_numpy()
+        for i in range(1, len(part)):                 # thin rule between rotatable-bond groups
+            if rb[i] != rb[i - 1]:
+                ax.axhline(i - 0.5, color="0.55", lw=0.8, zorder=5)
+        for v in np.unique(rb):                       # the count, once per group
+            rows = np.flatnonzero(rb == v)
+            ax.text(-0.075, rows.mean(), f"{int(v)}", transform=ax.get_yaxis_transform(),
+                    fontsize=10, color="0.35", fontweight="bold", ha="center", va="center")
         ax.set_yticks(y, part.label, fontsize=8.8)
         ax.set_xlim(LO, HI)
         ax.set_ylim(len(part) - 0.4, -1.2)
@@ -94,6 +105,7 @@ def main():
             ax.spines[s].set_visible(False)
         ax.tick_params(axis="y", length=0)
         ax.set_xlabel("cluster-match score (AUC)", fontsize=10)
+        ax.set_ylabel("rotatable bonds", fontsize=10, labelpad=26)
 
     bar = fig.add_subplot(gs[1, :])
     bar.imshow(blend(np.linspace(LO, HI, 700), args)[None, :, :], extent=(LO, HI, 0, 1),
@@ -108,12 +120,6 @@ def main():
         bar.text(x, 0.5, f"{r}  (n = {int(n[r])})", color="white", fontsize=10, fontweight="bold",
                  ha=ha, va="center")
 
-    fig.suptitle("Binding regime allocated from the cluster-match score alone\n"
-                 f"induced fit → conformational selection → lock and key, fading across the thresholds "
-                 f"{args.if_max:g} and {args.lk_min:g} (transition width ≈ {args.blend:g})\n"
-                 "AUC = area under the matched-water-population curve / 10 Å, barrier-cut clusters "
-                 "(kT_cut 1); 1 = every free conformer has a bound counterpart",
-                 fontsize=11, ha="left", x=0.006)
     fig.savefig(f"{args.out}/regime_auc_allocation.png", dpi=150)
     print(f"\nwrote {args.out}/regime_auc_allocation.png / data/regime_auc_allocation.csv")
 
