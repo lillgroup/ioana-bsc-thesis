@@ -1,0 +1,107 @@
+host=sgd02  gpu=0
+NVIDIA GeForce RTX 4090, 24564 MiB
+gnina v1.3.2 master:f23dd2b   Built Jul  8 2025.
+
+#############################################################
+# FULL OUTPUT, THE TWO REPRESENTATIVE POSES
+#############################################################
+
+--------- A_central_6183 ---------
+==============================
+*** Open Babel Warning  in Init
+  Cannot initialize database 'space-groups.txt' which may cause further errors.
+              _             
+             (_)            
+   __ _ _ __  _ _ __   __ _ 
+  / _` | '_ \| | '_ \ / _` |
+ | (_| | | | | | | | | (_| |
+  \__, |_| |_|_|_| |_|\__,_|
+   __/ |                    
+  |___/                     
+
+gnina v1.3.2 master:f23dd2b   Built Jul  8 2025.
+gnina is based on smina and AutoDock Vina.
+Please cite appropriately.
+
+Commandline: /scicore/home/lill0000/popa0002/software/gnina/gnina -r frames/rec_A_central_6183.pdb -l frames/lig_A_central_6183.sdf --score_only --cnn_scoring rescore --seed 0 --cpu 8
+## Name gauss(o=0,_w=0.5,_c=8) gauss(o=3,_w=2,_c=8) repulsion(o=0,_c=8) hydrophobic(g=0.5,_b=1.5,_c=8) non_dir_h_bond(g=-0.7,_b=0,_c=8) num_tors_div
+Affinity: -5.57460 (kcal/mol)
+CNNscore: 0.79704 
+CNNaffinity: 6.70961
+CNNvariance: 0.95105
+Intramolecular energy: -1.68441
+Term values, before weighting:
+## lig_A_central_6183 34.51429 1027.92957 0.56808 42.18217 0.00000 0.00000
+
+--------- B_central_19177 ---------
+==============================
+*** Open Babel Warning  in Init
+  Cannot initialize database 'space-groups.txt' which may cause further errors.
+              _             
+             (_)            
+   __ _ _ __  _ _ __   __ _ 
+  / _` | '_ \| | '_ \ / _` |
+ | (_| | | | | | | | | (_| |
+  \__, |_| |_|_|_| |_|\__,_|
+   __/ |                    
+  |___/                     
+
+gnina v1.3.2 master:f23dd2b   Built Jul  8 2025.
+gnina is based on smina and AutoDock Vina.
+Please cite appropriately.
+
+Commandline: /scicore/home/lill0000/popa0002/software/gnina/gnina -r frames/rec_B_central_19177.pdb -l frames/lig_B_central_19177.sdf --score_only --cnn_scoring rescore --seed 0 --cpu 8
+## Name gauss(o=0,_w=0.5,_c=8) gauss(o=3,_w=2,_c=8) repulsion(o=0,_c=8) hydrophobic(g=0.5,_b=1.5,_c=8) non_dir_h_bond(g=-0.7,_b=0,_c=8) num_tors_div
+Affinity: -6.65478 (kcal/mol)
+CNNscore: 0.79135 
+CNNaffinity: 6.66227
+CNNvariance: 0.22724
+Intramolecular energy: -1.72571
+Term values, before weighting:
+## lig_B_central_19177 47.45633 1096.80176 0.73019 55.63530 0.52418 0.00000
+
+#############################################################
+# ENSEMBLE
+#############################################################
+  ... 50 / 302
+  ... 100 / 302
+  ... 150 / 302
+  ... 200 / 302
+  ... 250 / 302
+  ... 300 / 302
+rows: 303
+
+parsed 302 rows; NA affinity: 0
+
+==============================================================================
+ GNINA empirical affinity (kcal/mol, LOWER = better)
+==============================================================================
+   state A:  central   -5.575  |  ensemble   -6.748 +/-  0.517 (n=150)  median   -6.783
+   state B:  central   -6.655  |  ensemble   -6.337 +/-  0.561 (n=150)  median   -6.387
+   delta(B - A) = +0.411   ->  A scores better
+   Mann-Whitney p = 7.16e-09
+
+==============================================================================
+ GNINA CNNaffinity (pK units, HIGHER = better)
+==============================================================================
+   state A:  central    6.710  |  ensemble    6.845 +/-  0.274 (n=150)  median    6.839
+   state B:  central    6.662  |  ensemble    6.473 +/-  0.325 (n=150)  median    6.466
+   delta(B - A) = -0.372   ->  A scores better
+   Mann-Whitney p = 7.88e-20
+
+==============================================================================
+ GNINA CNNscore (pose quality 0-1, HIGHER = better)
+==============================================================================
+   state A:  central    0.797  |  ensemble    0.795 +/-  0.076 (n=150)  median    0.807
+   state B:  central    0.791  |  ensemble    0.737 +/-  0.104 (n=150)  median    0.755
+   delta(B - A) = -0.058   ->  A scores better
+   Mann-Whitney p = 4.12e-08
+
+==============================================================================
+ CNNaffinity as a free energy   (dG = -1.364 x pK, 298 K)
+==============================================================================
+   state A:   -9.34 +/- 0.37 kcal/mol
+   state B:   -8.83 +/- 0.44 kcal/mol
+   delta(B - A) = +0.51 kcal/mol
+   MD populations (71.8 / 12.5 %) give dG(B - A) = +1.04 kcal/mol
+DONE_GNINA

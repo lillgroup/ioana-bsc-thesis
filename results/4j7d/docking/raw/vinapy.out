@@ -1,0 +1,38 @@
+302 poses
+  v.score() returns 8 values
+  ... 50/302
+  ... 100/302
+  ... 150/302
+  ... 200/302
+  ... 250/302
+  ... 300/302
+wrote vina_scores.csv
+
+<stdin>:23: SmallSampleWarning: One or more sample arguments is too small; all returned values will be NaN. See documentation for sample size requirements.
+<stdin>:25: RuntimeWarning: Mean of empty slice
+/scicore/home/lill0000/popa0002/software/md-stack/envs/analysis-env-main/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+<stdin>:23: SmallSampleWarning: One or more sample arguments is too small; all returned values will be NaN. See documentation for sample size requirements.
+<stdin>:25: RuntimeWarning: Mean of empty slice
+/scicore/home/lill0000/popa0002/software/md-stack/envs/analysis-env-main/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+columns: ['cluster', 'kind', 'frame', 'sf', 'total', 'inter', 'intra', 'torsion', 'intra_best', 'x5', 'x6']
+
+============================================================================
+ VINA  total score (kcal/mol, more negative = better)
+============================================================================
+   state A:  central pose      nan   |  ensemble      nan +/-   nan (n=0)   median      nan   best      nan
+   state B:  central pose      nan   |  ensemble      nan +/-   nan (n=0)   median      nan   best      nan
+   delta(B - A) = +nan kcal/mol  -> B scores better
+   Mann-Whitney p = nan
+   P(random B pose beats random A pose) = nan %
+
+============================================================================
+ VINARDO  total score (kcal/mol, more negative = better)
+============================================================================
+   state A:  central pose      nan   |  ensemble      nan +/-   nan (n=0)   median      nan   best      nan
+   state B:  central pose      nan   |  ensemble      nan +/-   nan (n=0)   median      nan   best      nan
+   delta(B - A) = +nan kcal/mol  -> B scores better
+   Mann-Whitney p = nan
+   P(random B pose beats random A pose) = nan %
+DONE

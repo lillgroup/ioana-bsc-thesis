@@ -1,0 +1,75 @@
+host=sgd02 gpu=0
+=== scoring 302 ligand poses against the fixed state-A receptor ===
+  lines: 2133   affinities: 302
+=== scoring 302 ligand poses against the fixed state-B receptor ===
+  lines: 2133   affinities: 302
+receptor A: parsed 302 poses
+receptor B: parsed 302 poses
+
+================================================================================
+ FIXED STATE-A RECEPTOR  -- all 302 ligand conformers, same protein
+================================================================================
+
+  empirical affinity (kcal/mol, lower better)
+     ligand state A: central   -5.575  |  ensemble   -4.694 +/- 1.709 (n=150)
+     ligand state B: central   -4.209  |  ensemble   -3.294 +/- 2.775 (n=150)
+     delta(B - A) = +1.401  -> A better,  p = 2.70e-14
+
+  CNNaffinity (pK, higher better)
+     ligand state A: central    6.710  |  ensemble    6.397 +/- 0.272 (n=150)
+     ligand state B: central    5.637  |  ensemble    5.878 +/- 0.265 (n=150)
+     delta(B - A) = -0.519  -> A better,  p = 4.89e-34
+
+  CNNscore (0-1, higher better)
+     ligand state A: central    0.797  |  ensemble    0.656 +/- 0.099 (n=150)
+     ligand state B: central    0.517  |  ensemble    0.585 +/- 0.121 (n=150)
+     delta(B - A) = -0.071  -> A better,  p = 3.90e-08
+
+  term decomposition of delta(B - A), Vina weights applied:
+     gauss1       raw A    32.809  B    33.534   weighted d =  -0.026
+     gauss2       raw A  1033.360  B   962.839   weighted d =  +0.364
+     repulsion    raw A     1.876  B     3.623   weighted d =  +1.468
+     hydrophobic  raw A    40.493  B    37.887   weighted d =  +0.091
+     hbond        raw A     0.000  B     0.000   weighted d =  -0.000
+     SUM                                          weighted d =  +1.897
+
+================================================================================
+ FIXED STATE-B RECEPTOR  -- all 302 ligand conformers, same protein
+================================================================================
+
+  empirical affinity (kcal/mol, lower better)
+     ligand state A: central    8.514  |  ensemble   10.382 +/- 6.927 (n=150)
+     ligand state B: central   -6.656  |  ensemble   -2.958 +/- 3.838 (n=150)
+     delta(B - A) = -13.340  -> B better,  p = 3.71e-39
+
+  CNNaffinity (pK, higher better)
+     ligand state A: central    6.502  |  ensemble    6.491 +/- 0.177 (n=150)
+     ligand state B: central    6.383  |  ensemble    6.510 +/- 0.224 (n=150)
+     delta(B - A) = +0.019  -> B better,  p = 9.82e-01
+
+  CNNscore (0-1, higher better)
+     ligand state A: central    0.497  |  ensemble    0.434 +/- 0.127 (n=150)
+     ligand state B: central    0.779  |  ensemble    0.592 +/- 0.130 (n=150)
+     delta(B - A) = +0.158  -> B better,  p = 2.29e-21
+
+  term decomposition of delta(B - A), Vina weights applied:
+     gauss1       raw A    55.139  B    50.249   weighted d =  +0.174
+     gauss2       raw A  1166.897  B  1108.174   weighted d =  +0.303
+     repulsion    raw A    29.886  B     6.750   weighted d = -19.439
+     hydrophobic  raw A    66.725  B    59.875   weighted d =  +0.240
+     hbond        raw A     0.917  B     0.096   weighted d =  +0.482
+     SUM                                          weighted d = -18.240
+
+================================================================================
+ HOW MUCH OF THE EFFECT IS THE RECEPTOR, NOT THE LIGAND?
+================================================================================
+   ligand state A in receptor A:  -4.694 +/- 1.709
+   ligand state A in receptor B:  10.382 +/- 6.927
+   ligand state B in receptor A:  -3.294 +/- 2.775
+   ligand state B in receptor B:  -2.958 +/- 3.838
+
+   (ligand A in rec A) vs (ligand B in rec B) is the physical pairing;
+   the cross terms isolate the receptor's own contribution.
+
+wrote gnina_fixed.csv
+DONE_FIXED

@@ -1,0 +1,25 @@
+==============================
+*** Open Babel Warning  in Init
+  Cannot initialize database 'space-groups.txt' which may cause further errors.
+              _             
+             (_)            
+   __ _ _ __  _ _ __   __ _ 
+  / _` | '_ \| | '_ \ / _` |
+ | (_| | | | | | | | | (_| |
+  \__, |_| |_|_|_| |_|\__,_|
+   __/ |                    
+  |___/                     
+
+gnina v1.3.2 master:f23dd2b   Built Jul  8 2025.
+gnina is based on smina and AutoDock Vina.
+Please cite appropriately.
+
+Commandline: /scicore/home/lill0000/popa0002/software/gnina/gnina -r frames/rec_A_central_6183.pdb -l frames/lig_A_central_6183.sdf --score_only --cnn_scoring rescore --seed 0 --cpu 8
+## Name gauss(o=0,_w=0.5,_c=8) gauss(o=3,_w=2,_c=8) repulsion(o=0,_c=8) hydrophobic(g=0.5,_b=1.5,_c=8) non_dir_h_bond(g=-0.7,_b=0,_c=8) num_tors_div
+Affinity: -5.57460 (kcal/mol)
+CNNscore: 0.79704 
+CNNaffinity: 6.70961
+CNNvariance: 0.95105
+Intramolecular energy: -1.68441
+Term values, before weighting:
+## lig_A_central_6183 34.51429 1027.92957 0.56808 42.18217 0.00000 0.00000
