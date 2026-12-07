@@ -20,32 +20,6 @@ Torsions t0..t7 (the same in every figure; rotatable, then rigid, then polar-H; 
 
 Figures: `*_water_clusters.png` / `*_<PDB>_clusters.png` (symmetry-first clustering, no single cluster, recursive splitting while internal RMSD > 2 A, mass floor 0.5 %, 19-of-20 vote), `*_intercluster_rmsd.png` and `*_cluster_network.png`, `*_rmsd_density.png` (ligand conformation vs crystal, water vs complex), `*_binding.png` (complex: pocket-frame RMSD, ligand-pocket COM, contacts, native Q), `*_water_vs_complex.png` (torsion distributions).
 
-## Torsion partitioning (barrier cuts)
-
-`*_clusters_cut.png` (+ `_cut_split_tree.png`, `_cut_free_energy.png`, `_cut_groups.csv`): Shu-Yu's
-`cut_clustering` (MD-tools main 306b109), `analysis/report/report_cut.sbatch` (Slurm job 29597290, 2026-11-04);
-MD-tools defaults (kT_cut 1, mass_floor 0.001, min_p2p pi/3), every frame, same torsions t0.. as above.
-
-| system | clusters | masses (%) |
-|---|---|---|
-| water | 304 clusters | 2.84, 2.74, 2.7, 2.63, 2.62, 2.41, 2.19, 2.12, 2.11, 2.08 ... (+294 more, 75.5 % together) |
-| 1RD4 | 68 clusters | 33.95, 19.57, 8.6, 7.02, 5.62, 4.83, 3.46, 1.84, 1.22, 1.1 ... (+58 more, 12.8 % together) |
-
-`*_cut_intercluster_rmsd.png`, `*_cut_cluster_network.png`: symmetry-corrected heavy-atom RMSD between /
-within the barrier-cut clusters >= 1 % of the frames (smaller ones left out, see the title),
-`analysis/report/report_cut_rmsd.sbatch` (`shuyu_clustering/cluster_cut_rmsd.py`).
-
-## Torsion partitioning (barrier cuts, kT_cut 2)
-
-`*_clusters_cut_kT2.png` (+ `_cut_kT2_split_tree.png`, `_cut_kT2_free_energy.png`, `_cut_kT2_groups.csv`): Shu-Yu's
-`cut_clustering` (MD-tools main 306b109), `analysis/report/report_cut.sbatch` (Slurm job 30857840, 2026-11-10);
-MD-tools defaults (mass_floor 0.001, min_p2p pi/3) with kT_cut 2 (lowest barrier cut E*; default 1), every frame, same torsions t0.. as above.
-
-| system | clusters | masses (%) |
-|---|---|---|
-| water | 157 clusters | 6.18, 5.2, 5.14, 5.01, 4.97, 4.96, 4.9, 4.65, 4.63, 3.89 ... (+147 more, 50.4 % together) |
-| 1RD4 | 28 clusters | 39.57, 21.41, 8.8, 7.02, 5.17, 3.94, 2.31, 1.53, 1.26, 1.23 ... (+18 more, 7.8 % together) |
-
 ## Torsion partitioning (barrier cuts, kT_cut 3)
 
 `*_clusters_cut_kT3.png` (+ `_cut_kT3_split_tree.png`, `_cut_kT3_free_energy.png`, `_cut_kT3_groups.csv`): Shu-Yu's
@@ -56,3 +30,25 @@ MD-tools defaults (mass_floor 0.001, min_p2p pi/3) with kT_cut 3 (lowest barrier
 |---|---|---|
 | water | 40 clusters | 8.25, 8.08, 7.88, 7.7, 7.23, 7.14, 5.95, 5.8, 5.59, 5.0 ... (+30 more, 31.4 % together) |
 | 1RD4 | 8 clusters | 67.52, 23.18, 3.94, 1.53, 1.22, 1.16, 0.9, 0.56 |
+
+## Torsion partitioning (barrier cuts, kT_cut 2)
+
+`*_clusters_cut_kT2.png` (+ `_cut_kT2_split_tree.png`, `_cut_kT2_free_energy.png`, `_cut_kT2_groups.csv`): Shu-Yu's
+`cut_clustering` (MD-tools main 306b109), `analysis/report/report_cut.sbatch` (Slurm job 35147208, 2026-12-02);
+MD-tools defaults (mass_floor 0.001, min_p2p pi/3) with kT_cut 2 (lowest barrier cut E*; default 1), every frame, same torsions t0.. as above.
+
+| system | clusters | masses (%) |
+|---|---|---|
+| water | 157 clusters | 6.18, 5.2, 5.14, 5.01, 4.97, 4.96, 4.9, 4.65, 4.63, 3.89 ... (+147 more, 50.4 % together) |
+| 1RD4 | 28 clusters | 39.57, 21.41, 8.8, 7.02, 5.17, 3.94, 2.31, 1.53, 1.26, 1.23 ... (+18 more, 7.8 % together) |
+
+## Torsion partitioning (barrier cuts)
+
+`*_clusters_cut.png` (+ `_cut_split_tree.png`, `_cut_free_energy.png`, `_cut_groups.csv`): Shu-Yu's
+`cut_clustering` (MD-tools main 306b109), `analysis/report/report_cut.sbatch` (Slurm job 35147207, 2026-12-02);
+MD-tools defaults (mass_floor 0.001, min_p2p pi/3) with kT_cut 1 (lowest barrier cut E*; default 1), every frame, same torsions t0.. as above.
+
+| system | clusters | masses (%) |
+|---|---|---|
+| water | 304 clusters | 2.84, 2.74, 2.7, 2.63, 2.62, 2.41, 2.19, 2.12, 2.11, 2.08 ... (+294 more, 75.5 % together) |
+| 1RD4 | 68 clusters | 33.95, 19.57, 8.6, 7.02, 5.62, 4.83, 3.46, 1.84, 1.22, 1.1 ... (+58 more, 12.8 % together) |
