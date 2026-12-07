@@ -154,3 +154,57 @@ off, which is why the CNN number is the one to quote.
 * GNINA v1.3.2, `--score_only --cnn_scoring rescore --seed 0`, CUDA 12.8 + cuDNN 9,
   one RTX 4090. Batching all poses into one multi-model SDF cut 302 scorings from
   ~10 min to 24 s.
+
+## Which pocket residues actually switch? (per-residue, ensemble)
+
+`rescontact_4j7d.csv`. Contact = any residue heavy atom within 4.5 A of any
+ligand heavy atom, over 2500 frames per state.
+
+| residue | any lig. atom A % | any B % | verdict | tail A % | tail B % | chlorophenyl A % | chlorophenyl B % |
+|---|---|---|---|---|---|---|---|
+| Gly54 |  99.0 |  94.4 | both    | 74.2 |  0.0 |  90.8 |  91.8 |
+| Ile57 |  99.8 |  99.5 | both    | 86.2 |  0.0 |  99.4 |  99.5 |
+| Met58 |  70.0 |   6.2 | **A only** | 69.8 |  0.0 |   0.0 |   0.0 |
+| Tyr63 |  21.8 |  66.1 | **B gains** | 20.8 |  1.0 |   7.2 |  44.8 |
+| Val89 | 100.0 | 100.0 | both    | 77.7 | 72.4 |  99.7 |  99.0 |
+| His92 |  99.6 |  99.7 | both    |  0.0 | 33.5 |  99.6 |  99.7 |
+| Leu50 | 100.0 | 100.0 | both    |  0.0 |  0.0 | 100.0 | 100.0 |
+| Leu53 |  95.2 |  95.9 | both    |  0.1 |  0.0 |  95.2 |  95.9 |
+| Phe82 |  58.7 |  53.5 | both    |  0.0 |  0.0 |  58.7 |  53.5 |
+| Phe87 |  76.0 |  72.1 | both    |  0.0 |  0.0 |  76.0 |  72.1 |
+| Ile95 |  99.6 |  99.8 | both    |  0.0 |  0.0 |  99.6 |  99.8 |
+| Tyr96 |  81.5 |  76.6 | both    |  0.0 |  0.0 |  81.5 |  76.6 |
+| Gln68 |  96.7 |  92.7 | both    | 14.6 |  0.0 |   0.0 |   0.0 |
+
+Residues in contact in >50 % of frames: **A 12, B 12** -- the same number.
+
+**Only Met58 switches off (70.0 -> 6.2 %) and only Tyr63 switches on
+(21.8 -> 66.1 %).** Every other pocket residue is engaged in both states.
+
+### Correction to a tempting misreading
+
+It is natural to say "the tail leaves Gly54/Ile57 and the chlorophenyl rings move
+in behind it". The data says otherwise: Gly54's chlorophenyl contact is 90.8 % in A
+and 91.8 % in B, Ile57's is 99.4 % -> 99.5 % -- **unchanged**. The rings were
+already touching those residues in state A; the tail was contacting them *in
+addition*. So Gly54 and Ile57 never disengage because they never depended on the
+tail, not because anything refilled the vacated space.
+
+This is the thermodynamically consistent reading. A genuine refill would have
+compensated most of the tail's 58.6 A^2 of lost burial; the measured core
+compensation is only 14.3 A^2, which is why dG(B - A) stays at +1.04 kcal/mol and
+the tail-down state remains dominant.
+
+### Two further observations
+
+* **His92 gains tail contact, 0.0 % -> 33.5 %.** When the tail swings up it moves
+  toward His92 rather than into bulk solvent -- part of the 14.3 A^2 compensation.
+* **Tyr63 gains aryl contact, 7.2 % -> 44.8 %**, not only the hydrogen bond, so its
+  engagement in state B is broader than the H-bond alone.
+
+### Figure caption that matches the data
+
+> The tail swing breaks only Met58 and gains only Tyr63. Gly54, Ile57, Val89 and
+> His92 stay engaged in both states through the chlorophenyl rings, whose contacts
+> are unchanged. The tail's 58.6 A^2 of burial is lost with only 14.3 A^2 recovered
+> elsewhere, which is why the tail-down state remains dominant (71.8 % vs 12.5 %).
