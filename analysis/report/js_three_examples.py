@@ -1,7 +1,9 @@
 """The JS-halves plane with just three ligands on it, one per binding regime: the teaching version of
 results/overview/kl-divergence/js_joint_halves_cut_regions.png.
 
-  x = JS(pi_water || m), y = JS(pi_protein || m), m = (pi_water + pi_protein) / 2, in k_B; JS = (x+y)/2.
+  x = KL(pi_water || m), y = KL(pi_protein || m), m = (pi_water + pi_protein) / 2, in k_B. These are
+  the two TERMS of the Jensen-Shannon divergence, not JS itself: JS = (x + y) / 2, so a point's JS is
+  its distance along the diagonal and lines of constant JS run perpendicular to it.
   0 = the free and bound ensembles fill the clusters identically, ln 2 = they share no cluster.
   y alone is the half that says how much of the BOUND conformer is missing from water, so the regime
   boundaries are horizontal-ish: induced fit above fit, lock and key below lk on both axes.
@@ -91,13 +93,15 @@ def main():
                         ha=ha, va=va)
         ax.set_xlim(-0.02, top)
         ax.set_ylim(-0.02, top)
-        ax.set_xlabel("JS($\\pi^{water}$ ‖ m)   (k$_B$)", fontsize=11)
-        ax.set_ylabel("JS($\\pi^{protein}$ ‖ m)   (k$_B$)\n"
+        ax.set_xlabel("KL($\\pi^{water}\\,\\|\\,m$)   (k$_B$),   m = ($\\pi^{water}$ + $\\pi^{protein}$)/2",
+                      fontsize=11)
+        ax.set_ylabel("KL($\\pi^{protein}\\,\\|\\,m$)   (k$_B$)\n"
                       "how much of the bound conformer is missing from water", fontsize=11)
         ax.grid(alpha=0.25, zorder=1)
         ax.set_axisbelow(True)
         ax.set_title("Three ligands on the Jensen-Shannon plane\n"
-                     "joint barrier-cut clustering of water + complex frames; bars = block SE"
+                     "the two KL terms of JS = [KL($\\pi^w\\|m$) + KL($\\pi^p\\|m$)]/2, joint "
+                     "barrier-cut clustering; bars = block SE"
                      + (f"\ndotted lines: lock and key below {args.lock_key_max:g} on both axes, "
                         f"induced fit above {args.induced_fit_min:g}" if style == "gradient" else ""),
                      fontsize=10)

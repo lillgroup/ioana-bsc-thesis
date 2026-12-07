@@ -23,7 +23,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import to_rgb
 
-OUT = "/scicore/home/lill0000/popa0002/thesis/bsc-thesis/results/overview/cluster-match"
+OV = "/scicore/home/lill0000/popa0002/thesis/bsc-thesis/results/overview"
+OUT = f"{OV}/cluster-match"
 REGIMES = {"lock and key": "#2ca25f", "conformational selection": "#3182bd", "induced fit": "#e6550d"}
 ORDER = list(REGIMES)
 LO, HI = 0.615, 1.0
@@ -49,10 +50,17 @@ def main():
     ap.add_argument("--lk-min", type=float, default=0.88)
     ap.add_argument("--if-max", type=float, default=0.80)
     ap.add_argument("--blend", type=float, default=0.018, help="width of the regime transitions")
+    ap.add_argument("--sort-by", default="rot_bonds", choices=("rot_bonds", "heavy_atoms"),
+                    help="group the rows by this; heavy atoms is the descriptor that actually "
+                         "correlates with the score (Spearman -0.45 vs -0.08 for rotatable bonds)")
     ap.add_argument("--out", default=OUT)
     args = ap.parse_args()
 
     d = pd.read_csv(f"{args.out}/data/cluster_match_all.csv")
+    if args.sort_by == "heavy_atoms":
+        h = pd.read_csv(f"{OV}/dataset/descriptor_correlations.csv")
+        d = d.merge(h[["ligand", "complex", "heavy atoms"]], on=["ligand", "complex"], how="left")
+        d["heavy_atoms"] = d["heavy atoms"].astype(int)
     n_per_ligand = d.ligand.value_counts()
     d["label"] = [r.complex.lower() if n_per_ligand[r.ligand] > 1 else r.ligand   # folic acid -> 3ql3, 4lrh
                   for r in d.itertuples()]
@@ -61,7 +69,8 @@ def main():
     w_lk, w_cs, w_if = weights(d.score.to_numpy(), args)
     for n, w in zip(("w_lock_and_key", "w_conformational_selection", "w_induced_fit"), (w_lk, w_cs, w_if)):
         d[n] = w.round(3)
-    d = d.sort_values(["rot_bonds", "score"], ascending=[True, False]).reset_index(drop=True)
+    key = args.sort_by
+    d = d.sort_values([key, "score"], ascending=[True, False]).reset_index(drop=True)
     n = d.regime_auc.value_counts()
     for r in ORDER:
         s = d[d.regime_auc == r].score
@@ -89,11 +98,11 @@ def main():
         for c in (args.if_max, args.lk_min):
             ax.axvline(c, color="0.4", ls=":", lw=1, zorder=1)
             ax.text(c, -1.0, f"{c:g}", fontsize=8.6, color="0.3", ha="center", va="bottom")
-        rb = part.rot_bonds.to_numpy()
-        for i in range(1, len(part)):                 # thin rule between rotatable-bond groups
+        rb = part[key].to_numpy()
+        for i in range(1, len(part)):                 # thin rule between groups
             if rb[i] != rb[i - 1]:
                 ax.axhline(i - 0.5, color="0.55", lw=0.8, zorder=5)
-        for v in np.unique(rb):                       # the count, once per group
+        for v in np.unique(rb):                       # the value, once per group
             rows = np.flatnonzero(rb == v)
             ax.text(-0.075, rows.mean(), f"{int(v)}", transform=ax.get_yaxis_transform(),
                     fontsize=10, color="0.35", fontweight="bold", ha="center", va="center")
@@ -105,7 +114,7 @@ def main():
             ax.spines[s].set_visible(False)
         ax.tick_params(axis="y", length=0)
         ax.set_xlabel("cluster-match score (AUC)", fontsize=10)
-        ax.set_ylabel("rotatable bonds", fontsize=10, labelpad=26)
+        ax.set_ylabel(key.replace("_", " "), fontsize=10, labelpad=26)
 
     bar = fig.add_subplot(gs[1, :])
     bar.imshow(blend(np.linspace(LO, HI, 700), args)[None, :, :], extent=(LO, HI, 0, 1),
@@ -120,8 +129,9 @@ def main():
         bar.text(x, 0.5, f"{r}  (n = {int(n[r])})", color="white", fontsize=10, fontweight="bold",
                  ha=ha, va="center")
 
-    fig.savefig(f"{args.out}/regime_auc_allocation.png", dpi=150)
-    print(f"\nwrote {args.out}/regime_auc_allocation.png / data/regime_auc_allocation.csv")
+    stem = "regime_auc_allocation" + ("" if key == "rot_bonds" else f"_{key}")
+    fig.savefig(f"{args.out}/{stem}.png", dpi=150)
+    print(f"\nwrote {args.out}/{stem}.png / data/regime_auc_allocation.csv")
 
 
 if __name__ == "__main__":
