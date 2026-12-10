@@ -27,7 +27,12 @@ HEIGHT    = 360
 RAY       = 1             # 0 = fast OpenGL grab for a draft, 1 = ray traced
 # ----------------------------------------------------------------------------
 
-n = cmd.count_states("all")
+# Count states on the ENABLED object, not on "all". The ligand-only and solvated
+# water views are built from different source trajectories and so have different
+# numbers of frames, and "all" would return whichever is longer.
+_objs = [o for o in cmd.get_names("objects", enabled_only=1) if cmd.count_states(o) > 1]
+n = max(cmd.count_states(o) for o in _objs) if _objs else cmd.count_states("all")
+print("counting states on: %s" % (", ".join(_objs) if _objs else "all"))
 ps_per_frame = TOTAL_NS * 1000.0 / n
 nframes = max(1, int(round(NS_WINDOW * 1000.0 / ps_per_frame)))
 
