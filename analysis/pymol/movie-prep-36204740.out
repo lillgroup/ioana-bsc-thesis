@@ -1,0 +1,12 @@
+== 4j7d water ==
+  loaded 600 frames x 1830 atoms from /scicore/home/lill0000/popa0002/thesis/water-runs/REST2-conformers-v4/4j7d-water/REST2-run1/whole_state0_prod1.nc
+  ligand: 67 atoms (L03)
+  wrote 4j7d_water_ligand.pdb/.dcd  (600 frames x 67 atoms, 0.5 MB)
+  wrote 4j7d_water_solvated.pdb/.dcd  (600 frames x 1830 atoms, 13.4 MB)
+== 4j7d complex 4J7D ==
+  loaded 400 frames x 24669 atoms from /scicore/home/lill0000/popa0002/thesis/REST2-complex-xtalwater/4j7d/REST2-run1/whole_state0_prod1.nc
+  ligand: 67 atoms (I31), protein: 1415 atoms
+  keeping protein + ligand + 153 water atoms within 5 A of the ligand in frame 0 -> 1635 atoms
+  wrote 4j7d_complex.pdb/.dcd  (400 frames x 1635 atoms, 8.0 MB)
+
+all files in /scicore/home/lill0000/popa0002/thesis/movies/4j7d
