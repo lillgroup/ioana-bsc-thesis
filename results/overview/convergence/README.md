@@ -33,6 +33,7 @@ the 12th is summed into one `other` bar, so that a 300-cluster partition stays r
 | `cluster_population_vs_length.csv` | the populations behind it (`compound, window_ns, frames, cluster, population_pct`) |
 | `population_shift_all.png` | every compound: TVD(10 ns vs full) and TVD(35 ns vs full) against rotatable bonds, coloured by cluster count |
 | `population_shift_all.csv` | the same as numbers, plus how many clusters are still unseen at each window and what share of the final population they hold |
+| `*_kT2.png` / `*_kT2.csv` | both of the above repeated on the kT_cut 2 partition (see below) |
 
 The convergence measure is the **total variation distance** between the window's population
 vector and the full-length one, over the whole partition:
@@ -66,6 +67,32 @@ Two things worth knowing before quoting that:
   misses 216 of 738 (29 %). By 35 ns almost every compound has visited everything
   (`unseen_mass_35ns` is at most 1.2 %, and exactly 0 for 32 of the 46), and what is left is the
   populations still shifting between clusters that have all been seen.
+
+## kT_cut 1 vs kT_cut 2
+
+The figures above use **kT_cut 1** — the MD-tools default, the `water-cut/` directories, and
+the setting the rest of this repository's cut figures use. `report_cut.sbatch` also ran
+kT_cut 2 for every compound (`water-cut-kT2/`), which only cuts at higher barriers and so
+merges clusters: the median partition drops from 110 clusters to 56.
+
+The `*_kT2.png` / `*_kT2.csv` files repeat the whole analysis there. **The conclusion does not
+depend on the cut:**
+
+| | median clusters | median TVD(10 ns) | TVD(10 ns) < 0.05 | median TVD(35 ns) |
+|---|---|---|---|---|
+| kT_cut 1 | 110 | 0.214 | 2 / 46 | 0.087 |
+| kT_cut 2 | 56 | 0.166 | 3 / 46 | 0.081 |
+
+Coarsening helps a little — broader clusters are less sensitive to exactly where a torsion
+sits, and the mean TVD(10 ns) falls from 0.234 to 0.215 — but 10 ns is still unconverged for
+**43 of 46** compounds, and `4erf` is the worst case at 0.500 either way. The compounds that
+gain most are the ones the fine cut shattered: `6qmj` (294 → 60 clusters, TVD 0.307 → 0.216)
+and `4r4o` (159 → 24, 0.234 → 0.146).
+
+For the four-panel figure, kT_cut 1 is the better one to show: at kT_cut 2 the `4ase`
+partition collapses onto a single cluster holding 94 % of the frames, so that panel stops
+saying anything. `4kn0` does get easier to read (320 → 97 clusters, the top 12 covering 75 %
+instead of 56 %).
 
 ## Caveat
 

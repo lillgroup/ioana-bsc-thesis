@@ -20,10 +20,10 @@ Clusters are drawn in mass order (A is the largest, as MD-tools numbers them); t
 population of every cluster is a percentage of the frames IN THAT WINDOW, so each window's bars
 sum to 100 %.
 
-  python -I cut_population_convergence.py --compounds 1l8g 4j7d 4ase 4kn0
-      -> results/overview/convergence/cluster_population_vs_length.{png,csv}
-  python -I cut_population_convergence.py --all
-      -> results/overview/convergence/population_shift_all.{png,csv}
+  python -I cut_population_convergence.py --compounds 1l8g 4j7d 4ase 4kn0 [--kt 2]
+      -> results/overview/convergence/cluster_population_vs_length[_kT2].{png,csv}
+  python -I cut_population_convergence.py --all [--kt 2]
+      -> results/overview/convergence/population_shift_all[_kT2].{png,csv}
          every compound: the total variation distance between the 10 ns (and 35 ns)
          populations and the full-length populations, over the full partition.
 
@@ -64,9 +64,14 @@ def rot_bonds(name):
         return None
 
 
-def load(name):
+def cut_dir(kt):
+    """report_cut.sbatch writes the default kT_cut 1 to water-cut/, any other to water-cut-kT<X>/."""
+    return "water-cut" if float(kt) == 1.0 else f"water-cut-kT{kt:g}"
+
+
+def load(name, kt=1.0):
     """labels.csv (frame, time_ps, cluster) and summary.json of the water barrier-cut run."""
-    d = os.path.join(WORK, name, "water-cut")
+    d = os.path.join(WORK, name, cut_dir(kt))
     lab = pd.read_csv(os.path.join(d, "labels.csv"))
     summ = json.load(open(os.path.join(d, "summary.json")))
     order = [k for k, _ in sorted(summ["cluster_mass"].items(),
@@ -127,13 +132,13 @@ def panel(ax, name, lab, summ, order, wins, top):
     return rows
 
 
-def figure(names, wanted, top, out):
+def figure(names, wanted, top, out, kt=1.0):
     ncol = 2 if len(names) > 1 else 1
     nrow = int(np.ceil(len(names) / ncol))
     fig, axes = plt.subplots(nrow, ncol, figsize=(7.0 * ncol, 3.6 * nrow), squeeze=False)
     rows, labelsets = [], []
     for ax, name in zip(axes.ravel(), names):
-        lab, summ, order = load(name)
+        lab, summ, order = load(name, kt)
         wins = windows_for(lab, wanted)
         rows += panel(ax, name, lab, summ, order, wins, top)
         labelsets.append(tuple(ax.get_legend_handles_labels()[1]))
@@ -149,20 +154,20 @@ def figure(names, wanted, top, out):
         for ax in axes.ravel()[:len(names)]:
             ax.legend(fontsize=8, frameon=False, ncol=len(wanted) + 1)
     fig.suptitle("Cluster population vs simulation length — torsion partitioning "
-                 "(barrier cuts), water", fontsize=13)
+                 f"(barrier cuts, kT_cut {kt:g}), water", fontsize=13)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(out + ".png", dpi=200)
     pd.DataFrame(rows).to_csv(out + ".csv", index=False)
     print(f"-> {out}.png / .csv")
 
 
-def all_compounds(wanted, out):
+def all_compounds(wanted, out, kt=1.0):
     names = [r["name"] for r in csv.DictReader(open(os.path.join(HERE, "compounds.csv")))]
     rows = []
     for n in names:
-        if not os.path.exists(os.path.join(WORK, n, "water-cut", "labels.csv")):
+        if not os.path.exists(os.path.join(WORK, n, cut_dir(kt), "labels.csv")):
             continue
-        lab, summ, order = load(n)
+        lab, summ, order = load(n, kt)
         wins = windows_for(lab, wanted)
         if len(wins) < 2:
             continue                                   # paracetamol: 10 ns IS the full run
@@ -193,7 +198,7 @@ def all_compounds(wanted, out):
                    label="TVD 0.05 (populations within 5 %)")
         ax.set_xlabel("rotatable bonds")
         ax.set_ylabel(f"TVD({t:g} ns vs full length)")
-        ax.set_title(f"population shift between {t:g} ns and the full run")
+        ax.set_title(f"population shift between {t:g} ns and the full run (kT_cut {kt:g})")
         ax.grid(lw=0.4, alpha=0.5, zorder=0)
         ax.set_axisbelow(True)
         ax.legend(fontsize=8, frameon=False)
@@ -213,14 +218,18 @@ def main():
                     help="ns; the full run length is always added as the last window")
     ap.add_argument("--top", type=int, default=12, help="clusters drawn before 'other'")
     ap.add_argument("--all", action="store_true", help="the summary over every compound instead")
+    ap.add_argument("--kt", type=float, default=1.0,
+                    help="kT_cut of the barrier-cut run to read: 1 (MD-tools default, "
+                         "water-cut/) or 2 (water-cut-kT2/)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
+    suf = "" if a.kt == 1.0 else f"_kT{a.kt:g}"
     if a.all:
-        all_compounds(a.windows, a.out or os.path.join(OUT, "population_shift_all"))
+        all_compounds(a.windows, a.out or os.path.join(OUT, f"population_shift_all{suf}"), a.kt)
     else:
         figure(a.compounds, a.windows, a.top,
-               a.out or os.path.join(OUT, "cluster_population_vs_length"))
+               a.out or os.path.join(OUT, f"cluster_population_vs_length{suf}"), a.kt)
 
 
 if __name__ == "__main__":
