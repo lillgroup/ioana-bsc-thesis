@@ -1,9 +1,8 @@
 #!/usr/bin/env python
 """Composition of the simulated ligand set, in one figure (the reference study's Figure 1).
 
-  A  molecular weight          D  H-bond acceptors
-  B  rotatable bonds           E  formal charge
-  C  H-bond donors
+  A  molecular weight     B  rotatable bonds     C  H-bond donors
+  D  H-bond acceptors     E  charge (pie: negative / neutral / positive)
 
 One row per simulated LIGAND, not per complex. Descriptors are RDKit's, computed on the
 water-run ligand SDF (analysis-report/<name>/water.sdf) -- the actual simulated species, so
@@ -12,8 +11,15 @@ deposited structure. The descriptor functions are IMPORTED from descriptor_corre
 rather than copied, so this figure and results/overview/dataset/descriptor_correlations.csv
 cannot disagree.
 
-<name>-reduce entries are skipped: they re-use the same water trajectory and the same ligand
-as <name>, and would double-count.
+Skipped: <name>-reduce entries (same ligand and same water run as <name>, would double-count)
+and, by default, paracetamol -- the small reference compound, 151 Da and 1 rotatable bond
+against a set whose next lightest is over 400 Da, so it is a lone outlier in every panel and
+is the only ligand with no complex run. Pass --exclude "" to keep it.
+
+ROTATABLE BONDS: counted on the heavy-atom graph, which is what dataset_overview.py and
+results/overview/dataset/dataset_rotatable_bonds.csv use. descriptor_correlations.py instead
+counts them with explicit hydrogens, where every -OH and -NH2 adds one; the two disagree for
+19 of 46 compounds. Both columns are written to the csv.
 
   python -I dataset_composition.py
       -> results/overview/dataset/dataset_composition.png / .csv
@@ -30,7 +36,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.gridspec import GridSpec  # noqa: E402
 from rdkit import Chem, RDLogger  # noqa: E402
+from rdkit.Chem import rdMolDescriptors  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -40,17 +48,17 @@ THESIS = "/scicore/home/lill0000/popa0002/thesis"
 REPO = f"{THESIS}/bsc-thesis"
 WORK = f"{THESIS}/analysis-report"
 OUT = f"{REPO}/results/overview/dataset"
-BAR = "#4878a8"
 RDLogger.DisableLog("rdApp.*")
 
-# panel -> (column, kind, x label); kind "int" draws one bar per integer value
+# one colour per panel
 PANELS = [
-    ("A", "molecular weight", "float", "molecular weight (Da)"),
-    ("B", "rotatable bonds", "int", "rotatable bonds (heavy atoms)"),
-    ("C", "H-bond donors", "int", "H-bond donors"),
-    ("D", "H-bond acceptors", "int", "H-bond acceptors"),
-    ("E", "formal charge", "int", "formal charge (e)"),
+    ("A", "molecular weight", "float", "molecular weight (Da)", "#3b6fb6"),
+    ("B", "rotatable bonds", "int", "rotatable bonds", "#e8833a"),
+    ("C", "H-bond donors", "int", "H-bond donors", "#2ca25f"),
+    ("D", "H-bond acceptors", "int", "H-bond acceptors", "#8d6bb1"),
 ]
+# electrostatic-potential convention: red negative, blue positive, grey neutral
+CHARGE_COLOURS = {"negative": "#d1495b", "neutral": "#9a9a9a", "positive": "#3b6fb6"}
 
 
 def load_mol(name):
@@ -73,17 +81,17 @@ def load_mol(name):
             mol.UpdatePropertyCache(strict=False)
             Chem.SanitizeMol(mol, Chem.SanitizeFlags.SANITIZE_ALL
                              ^ Chem.SanitizeFlags.SANITIZE_PROPERTIES, catchErrors=True)
-        return mol, p
-    return None, None
+        return mol
+    return None
 
 
-def table():
+def table(exclude):
     rows, missing = [], []
     for r in csv.DictReader(open(f"{HERE}/compounds.csv")):
         name = r["name"]
-        if name.endswith("-reduce"):                     # same ligand and water run as <name>
+        if name.endswith("-reduce") or name in exclude:
             continue
-        mol, path = load_mol(name)
+        mol = load_mol(name)
         if mol is None:
             missing.append(name)
             continue
@@ -93,14 +101,9 @@ def table():
                 d[k] = float(f(mol))
             except Exception:
                 d[k] = np.nan
-        # DESC runs on the molecule WITH explicit hydrogens, so an -OH or -NH2 makes its
-        # C-O / C-N bond rotatable (the heteroatom is no longer terminal). That is a
-        # different convention from dataset_overview.py, which strips H first, and the two
-        # committed CSVs disagree for 19 of these compounds. Record both; the figure and
-        # dataset_rotatable_bonds.csv use the heavy-atom count.
+        # DESC runs on the molecule WITH explicit hydrogens: see the module docstring.
         d["rotatable bonds (with polar H)"] = d.pop("rotatable bonds")
         try:
-            from rdkit.Chem import rdMolDescriptors
             d["rotatable bonds"] = float(
                 rdMolDescriptors.CalcNumRotatableBonds(Chem.RemoveHs(mol)))
         except Exception:
@@ -109,74 +112,90 @@ def table():
     return pd.DataFrame(rows), missing
 
 
-def int_panel(ax, v):
+def int_panel(ax, v, colour):
     v = np.asarray(v, float)
     v = v[np.isfinite(v)].astype(int)
     xs = np.arange(v.min(), v.max() + 1)
     counts = np.array([(v == x).sum() for x in xs])
-    ax.bar(xs, counts, width=0.72, color=BAR, edgecolor="white", lw=0.6, zorder=3)
+    ax.bar(xs, counts, width=0.72, color=colour, edgecolor="white", lw=0.6, zorder=3)
     ax.set_xticks(xs)
     for x, c in zip(xs, counts):
         if c:
-            ax.text(x, c, str(c), ha="center", va="bottom", fontsize=7.5, color="0.25")
+            ax.text(x, c, str(c), ha="center", va="bottom", fontsize=8, color="0.25")
     return v
 
 
-def float_panel(ax, v, nbins=12):
+def float_panel(ax, v, colour, nbins=12):
     v = np.asarray(v, float)
     v = v[np.isfinite(v)]
-    ax.hist(v, bins=nbins, color=BAR, edgecolor="white", lw=0.6, zorder=3)
+    ax.hist(v, bins=nbins, color=colour, edgecolor="white", lw=0.6, zorder=3)
     return v
+
+
+def charge_pie(ax, v):
+    v = np.asarray(v, float)
+    v = v[np.isfinite(v)]
+    n = len(v)
+    cats = [("negative", int((v < 0).sum())), ("neutral", int((v == 0).sum())),
+            ("positive", int((v > 0).sum()))]
+    cats = [(k, c) for k, c in cats if c]
+    ax.pie([c for _, c in cats],
+           labels=[f"{k}\n{c} ({100 * c / n:.0f} %)" for k, c in cats],
+           colors=[CHARGE_COLOURS[k] for k, _ in cats],
+           startangle=90, counterclock=False, labeldistance=1.14,
+           textprops=dict(fontsize=9),
+           wedgeprops=dict(edgecolor="white", linewidth=1.5))
+    ax.set_aspect("equal")
+    return cats
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--exclude", nargs="*", default=["paracetamol"],
+                    help="ligands to leave out (default paracetamol, a lone outlier)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
-    d, missing = table()
+    d, missing = table(set(a.exclude))
     d = d.sort_values("ligand")
     d.to_csv(f"{a.out}/dataset_composition.csv", index=False)
     if missing:
         print(f"  no sdf for: {' '.join(missing)}")
 
-    fig, axes = plt.subplots(2, 3, figsize=(14.5, 7.6))
-    axes = axes.ravel()
-    for ax, (tag, col, kind, xlabel) in zip(axes, PANELS):
-        v = float_panel(ax, d[col]) if kind == "float" else int_panel(ax, d[col])
+    # 3 panels on top, 2 centred below, so there is no empty corner
+    fig = plt.figure(figsize=(14.0, 7.8))
+    gs = GridSpec(2, 6, figure=fig, hspace=0.42, wspace=0.75)
+    axes = [fig.add_subplot(gs[0, 0:2]), fig.add_subplot(gs[0, 2:4]),
+            fig.add_subplot(gs[0, 4:6]), fig.add_subplot(gs[1, 1:3]),
+            fig.add_subplot(gs[1, 3:5])]
+
+    for ax, (tag, col, kind, xlabel, colour) in zip(axes, PANELS):
+        v = (float_panel(ax, d[col], colour) if kind == "float"
+             else int_panel(ax, d[col], colour))
         ax.set_xlabel(xlabel)
         ax.set_ylabel("compounds")
         ax.grid(axis="y", lw=0.4, alpha=0.5, zorder=0)
         ax.set_axisbelow(True)
         ax.set_title(f"({tag}) {xlabel}", fontsize=11, loc="left")
         lo, hi, med = v.min(), v.max(), np.median(v)
-        txt = (f"median {med:.0f}\nrange {lo:.0f}–{hi:.0f}" if kind == "int"
-               else f"median {med:.0f}\nrange {lo:.0f}–{hi:.0f} Da")
-        ax.text(0.97, 0.95, txt, transform=ax.transAxes, ha="right", va="top", fontsize=8,
+        unit = " Da" if kind == "float" else ""
+        ax.text(0.97, 0.95, f"median {med:.0f}\nrange {lo:.0f}–{hi:.0f}{unit}",
+                transform=ax.transAxes, ha="right", va="top", fontsize=8,
                 bbox=dict(fc="white", ec="0.75", lw=0.5, alpha=0.9))
-        # integer panels also carry a count above each bar, so they need more headroom
         ax.set_ylim(0, ax.get_ylim()[1] * (1.30 if kind == "int" else 1.18))
-    axes[-1].axis("off")
-    nc = int(d.has_complex.sum())
-    axes[-1].text(0.02, 0.72,
-                  f"{len(d)} simulated ligands\n{nc} with a bound (complex) run\n"
-                  f"{len(d) - nc} water only\n\n"
-                  "descriptors: RDKit, on the water-run\nligand SDF (the simulated species,\n"
-                  "so charges are as simulated)\n\n"
-                  "(B) counts rotatable bonds on the\nheavy-atom graph. Counting them with\n"
-                  "explicit H makes every C-OH and\nC-NH2 rotatable too; that column is in\n"
-                  "the csv as 'rotatable bonds\n(with polar H)'\n\n"
-                  "<name>-reduce entries share a ligand\nand a water run with <name> and are\n"
-                  "counted once",
-                  transform=axes[-1].transAxes, fontsize=9, va="top", color="0.25")
+
+    cats = charge_pie(axes[4], d["formal charge"])
+    axes[4].set_title("(E) formal charge", fontsize=11, loc="left")
+
     fig.suptitle(f"Composition of the simulated ligand set (n = {len(d)})", fontsize=13)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
-    fig.savefig(f"{a.out}/dataset_composition.png", dpi=200)
-    print(f"-> {a.out}/dataset_composition.png / .csv   n = {len(d)}")
-    for _, col, kind, lab in PANELS:
+    fig.savefig(f"{a.out}/dataset_composition.png", dpi=200, bbox_inches="tight")
+    print(f"-> {a.out}/dataset_composition.png / .csv   n = {len(d)}"
+          + (f"   (excluded: {' '.join(a.exclude)})" if a.exclude else ""))
+    for _, col, _, lab, _ in PANELS:
         v = d[col].dropna()
         print(f"   {lab:26s} median {v.median():7.1f}   range {v.min():.0f}-{v.max():.0f}")
+    print("   charge: " + ", ".join(f"{k} {c}" for k, c in cats))
 
 
 if __name__ == "__main__":
