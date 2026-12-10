@@ -166,3 +166,59 @@ These are REST2 state-0 ensembles, so "10 ns" is 10 ns of the unbiased replica, 
 plain MD; the reference study's runs are plain MD. The comparison is therefore generous to the
 reference: replica exchange should converge *faster* per nanosecond of the reference replica,
 and it still is not converged at 10 ns.
+
+## Choosing the barrier-cut resolution E* (why 2 k_BT)
+
+`cut_resolution_choice.png` / `.csv` -- `analysis/report/cut_resolution_choice.py`, built only from the
+committed `results/<name>/<version>/<name>_entropy_scan.csv` (45 compounds; 4erf-reduce dropped as it
+shares 4erf's water trajectory). No clustering and no trajectory are read, so it runs in seconds.
+
+E* (`kT_cut`) is the lowest barrier the annealing will still cut on. It has to be one fixed value for
+the whole set: tuning it per compound would mean comparing compounds under different cluster
+definitions, which breaks the comparison the clusters exist to support. The question is therefore not
+"what is optimal for each compound" but "is one value defensible for all of them".
+
+**A -- E* = 1 is excluded on method.** The log-log slope `d ln n_clusters / d ln pi_min` says what is
+making the clusters. At -1 the mass floor is: drop the floor tenfold, get tenfold more clusters, no
+intrinsic scale. At 0 the barriers are. Median over the 41 non-floor-limited compounds:
+
+| E* | median slope | median clusters (water, pi_min 1e-3) |
+|---|---|---|
+| 1 k_BT | **-0.74** | 98 |
+| 2 k_BT | -0.49 | 50 |
+| 3 k_BT | -0.27 | 35 |
+
+At the MD-tools default of 1 the partition mostly tracks the floor, so those clusters are bins rather
+than conformers. This is also what one expects physically: 1 k_BT is the amplitude of thermal
+fluctuation itself, so a 1 k_BT barrier in F = -ln p sits at the noise level of the profile it was
+measured from.
+
+**B -- above 2 the choice does not change any cross-compound conclusion.** E* moves the absolute
+numbers a long way (folic-acid S_c: 4.61 -> 3.31 -> 2.93) but barely moves the ordering of compounds,
+which is the only thing a comparison across the set uses:
+
+| | Spearman rho(S_c) | rho(n_clusters) |
+|---|---|---|
+| E* 1 vs 2 | 0.919 | 0.918 |
+| E* 2 vs 3 | 0.936 | 0.907 |
+
+Median rank shift from E* 2 to 3 is 3 places out of 42. So the choice above 2 is immaterial to the
+conclusions, and the remaining criterion is to keep as much resolution as possible -- i.e. take the
+smallest value that clears A, which is 2.
+
+**C -- and going further costs real structure.** At E* = 3 several compounds collapse to a two-state
+description: 5ov8 72 -> 26 -> 2 clusters, 4j7d water 8 -> 5 -> 2, 1j17 24 -> 4 -> 4, 4ibb 29 -> 8 -> 4.
+
+### Caveats
+
+- **Four compounds are floor-limited at every E\*** (6qge, 5h9r, 1xbo, 4x5p): slope ~ -1 at 1, 2 and 3
+  alike. The method never finds a barrier structure in them at any resolution. They are ringed in panel
+  A and excluded from its medians and from B, rather than averaged in silently.
+- **About six compounds are flat in E\*** (3zyu, 4p6w, 1l8g, 6cjr, 4j7d, 4ibj) -- too few effective
+  torsions for the resolution to matter. The argument lives on the flexible half of the set; note that
+  4j7d, the flagship, is one of the uninformative ones here.
+- Panels A and C use the water ensembles only. The per-compound `*_entropy_scan.png` figures show the
+  same three E* values for water *and* each complex, over the full mass-floor grid.
+- Only three E* values were ever computed (`entropy_scan.py`, `KTS = (1.0, 2.0, 3.0)`), so this does not
+  resolve, say, 1.5 against 2. Given rho ~ 0.93 that gap does not affect any conclusion drawn from the
+  clusters, but the figure should not be read as locating an elbow to finer than 1 k_BT.
