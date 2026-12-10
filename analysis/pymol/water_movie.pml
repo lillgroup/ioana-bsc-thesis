@@ -60,9 +60,18 @@ util.cnc("solv")
 set stick_radius, 0.15
 
 # solvent and counter-ions, only ever seen in the solv object
-show lines, solv and solvent
+#
+# Water as oxygen dots. Two reasons, and the second one is a trap worth knowing:
+#   1. 586 full H2O molecules drawn as lines is a blizzard you cannot see through.
+#   2. `lines` draws BONDS, not atoms. Hiding the water hydrogens from a lines rep
+#      removes every bond a water has, leaving isolated oxygens with nothing to
+#      draw -- the solvent vanishes completely. Use nonbonded reps for lone atoms.
+show nb_spheres, solv and solvent and elem O
+set nb_spheres_size, 0.12
 color skyblue, solv and solvent
-set line_width, 1.0
+
+# counter-ions: 2 Na+ and 3 Cl- carry net -1, neutralising the ligand's amidinium
+# +1 charge; the remaining two NaCl pairs are background salt
 show spheres, solv and inorganic
 set sphere_scale, 0.35, solv and inorganic
 color purple, solv and elem Na
@@ -70,7 +79,6 @@ color green, solv and elem Cl
 
 # non-polar hydrogens off; keep the ones that can make H-bonds
 hide sticks, hydro and not (neighbor (elem N+O))
-hide lines, solv and solvent and hydro
 
 # the ligand's own internal H-bonds, recomputed every frame -- separate object
 # so it can be toggled; this is what actually changes as the torsions turn.
@@ -107,7 +115,10 @@ mplay
 #   disable solv ; enable lig       switch back
 #   enable hb_int                   the ligand's internal H-bonds
 #   show labels, hb_int             their distances in angstrom
-#   hide lines, solv and solvent    drop the water, keep the ions
+#   hide nb_spheres, solv and solvent     drop the water, keep the ions
+#   hide spheres, solv and inorganic      drop the ions, keep the water
+#   show lines, solv and solvent          real H2O molecules instead of O dots
+#   set nb_spheres_size, 0.2              fatter solvent dots
 #   set movie_fps, 30               play faster
 #   intra_fit lig and not hydro     re-superpose on the heavy atoms
 #   intra_fit lig and resn L03 and name C1+C2+C3    superpose on a chosen core
