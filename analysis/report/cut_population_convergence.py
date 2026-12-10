@@ -5,26 +5,32 @@
 The reference study plots the population of every cluster from the first 10, 50 and 100 ns of
 its simulations and concludes that 10 ns already gives the converged populations. Our water
 REST2 runs are 60 ns (folic-acid 100 ns, paracetamol 10 ns), so the windows here are
-10 ns / 35 ns / full length.
+10 / 35 / 50 ns and the full length. Everything is the WATER ensemble (state 0); the
+complexes are not touched.
+
+The windows are cumulative and nested, so 50 ns and 60 ns already share 83 % of their frames.
+Those two bars agreeing is a much weaker statement than the 10 ns bar agreeing with the 60 ns
+one: read the 50 ns bar as "the populations have stopped moving by the end", not as an
+independent measurement.
 
 THE PARTITION IS HELD FIXED. It is the barrier-cut clustering of the FULL trajectory, exactly
 as report_cut.sbatch produced it (analysis-report/<name>/water-cut, MD-tools defaults: kT_cut 1,
 mass_floor 0.001, min_p2p pi/3, kT_step 0.5, 72 bins, every frame). Only the set of frames that
 enters the population average changes with the window. This is what "population as a function of
 simulation length" means: re-clustering each window would give each window its own clusters and
-the three bars could not share an x axis. It therefore tests whether the POPULATIONS are
-converged, not whether the partition itself is stable.
+the bars could not share an x axis. It therefore tests whether the POPULATIONS are converged,
+not whether the partition itself is stable.
 
 Clusters are drawn in mass order (A is the largest, as MD-tools numbers them); the ones beyond
 --top are summed into a single "other" bar so that a 300-cluster partition stays readable. The
 population of every cluster is a percentage of the frames IN THAT WINDOW, so each window's bars
 sum to 100 %.
 
-  python -I cut_population_convergence.py --compounds 1l8g 4j7d 4ase 4kn0 [--kt 2]
+  python -I cut_population_convergence.py --compounds 1l8g 4j7d 5mwh 4kn0 [--kt 2]
       -> results/overview/convergence/cluster_population_vs_length[_kT2].{png,csv}
   python -I cut_population_convergence.py --all [--kt 2]
       -> results/overview/convergence/population_shift_all[_kT2].{png,csv}
-         every compound: the total variation distance between the 10 ns (and 35 ns)
+         every compound: the total variation distance between each short window's
          populations and the full-length populations, over the full partition.
 
 Needs only the committed water-cut outputs; no trajectory and no clustering is read, so it runs
@@ -47,8 +53,14 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 WORK = "/scicore/home/lill0000/popa0002/thesis/analysis-report"
 OUT = os.path.join(REPO, "results", "overview", "convergence")
 
-# the reference figure's colours: 10 ns blue, mid orange, full grey
-COLOURS = ("#3b6fb6", "#ee854a", "#9a9a9a")
+# the reference figure's scheme: the full-length window is always grey, the shorter ones
+# coloured in order, so the eye compares every bar against the grey one.
+PALETTE = ("#3b6fb6", "#ee854a", "#6acc64", "#b07aa1")
+GREY = "#9a9a9a"
+
+
+def colour(i, n):
+    return GREY if i == n - 1 else PALETTE[i % len(PALETTE)]
 
 
 def rot_bonds(name):
@@ -109,7 +121,7 @@ def panel(ax, name, lab, summ, order, wins, top):
         p, nfr = populations(lab, order, t)
         bars = list(p[:top]) + ([p[top:].sum()] if rest else [])
         ax.bar(x + (i - (len(wins) - 1) / 2) * width, 100 * np.array(bars), width,
-               label=f"{t:g} ns", color=COLOURS[i % len(COLOURS)],
+               label=f"{t:g} ns", color=colour(i, len(wins)),
                edgecolor="white", linewidth=0.4, zorder=3)
         for k, lb in enumerate(shown + (["other"] if rest else [])):
             rows.append(dict(compound=name, window_ns=t, frames=nfr, cluster=lb,
@@ -124,6 +136,7 @@ def panel(ax, name, lab, summ, order, wins, top):
     ax.set_title(f"{name} — {nrot} rotatable bonds, {summ['n_clusters']} clusters"
                  + (f"\n(top {len(shown)} shown, {cover:.0f} % of all frames)" if rest else ""),
                  fontsize=10)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.16)        # headroom, so the TVD box clears the bars
     p10, _ = populations(lab, order, wins[0])
     pfull, _ = populations(lab, order, wins[-1])
     ax.text(0.98, 0.95, f"TVD({wins[0]:g} ns, {wins[-1]:g} ns) = {tvd(p10, pfull):.3f}",
@@ -183,8 +196,9 @@ def all_compounds(wanted, out, kt=1.0):
     df = pd.DataFrame(rows).sort_values("tvd_10ns", ascending=False)
     df.to_csv(out + ".csv", index=False)
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    for ax, t in zip(axes, [w for w in wanted]):
+    fig, axes = plt.subplots(1, len(wanted), figsize=(6.5 * len(wanted), 5), squeeze=False)
+    axes = axes.ravel()
+    for ax, t in zip(axes, wanted):
         col = f"tvd_{t:g}ns"
         if col not in df:
             ax.axis("off")
@@ -213,8 +227,8 @@ def all_compounds(wanted, out, kt=1.0):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--compounds", nargs="+", default=["1l8g", "4j7d", "4ase", "4kn0"])
-    ap.add_argument("--windows", type=float, nargs="+", default=[10, 35],
+    ap.add_argument("--compounds", nargs="+", default=["1l8g", "4j7d", "5mwh", "4kn0"])
+    ap.add_argument("--windows", type=float, nargs="+", default=[10, 35, 50],
                     help="ns; the full run length is always added as the last window")
     ap.add_argument("--top", type=int, default=12, help="clusters drawn before 'other'")
     ap.add_argument("--all", action="store_true", help="the summary over every compound instead")
