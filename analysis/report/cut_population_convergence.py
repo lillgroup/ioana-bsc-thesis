@@ -185,13 +185,21 @@ def all_compounds(wanted, out, kt=1.0):
         if len(wins) < 2:
             continue                                   # paracetamol: 10 ns IS the full run
         pfull, nfull = populations(lab, order, wins[-1])
+        mass = sorted(summ["cluster_mass"].values(), reverse=True)
         r = dict(compound=n, rot_bonds=rot_bonds(n), n_clusters=summ["n_clusters"],
-                 full_ns=wins[-1], frames=nfull)
+                 top12_mass=float(sum(mass[:12])), full_ns=wins[-1], frames=nfull)
         for t in wins[:-1]:
             p, _ = populations(lab, order, t)
             r[f"tvd_{t:g}ns"] = tvd(p, pfull)
             r[f"unseen_{t:g}ns"] = int((p == 0).sum())
             r[f"unseen_mass_{t:g}ns"] = float(pfull[p == 0].sum())
+        # how far CONSECUTIVE windows are from each other: tvd_10_35 is what you see when you
+        # compare the blue and orange bars in the figure, which is not the same as either of
+        # them against the grey one.
+        for a, b in zip(wins[:-1], wins[1:]):
+            pa, _ = populations(lab, order, a)
+            pb, _ = populations(lab, order, b)
+            r[f"tvd_{a:g}_{b:g}"] = tvd(pa, pb)
         rows.append(r)
     df = pd.DataFrame(rows).sort_values("tvd_10ns", ascending=False)
     df.to_csv(out + ".csv", index=False)
@@ -227,7 +235,12 @@ def all_compounds(wanted, out, kt=1.0):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--compounds", nargs="+", default=["1l8g", "4j7d", "5mwh", "4kn0"])
+    # the default four are chosen on tvd_10_35 in population_shift_all.csv among partitions
+    # readable as a bar chart (top 12 clusters >= 60 % of frames): the compounds where the
+    # 10 ns populations are furthest from the 35 ns ones, i.e. where 10 ns would have been
+    # most misleading. 4ibj is kept although its 10->35 gap is smaller because it has the
+    # largest TVD(35 ns vs full) in the whole set: the case where even 35 ns is not enough.
+    ap.add_argument("--compounds", nargs="+", default=["4erf", "4ibi", "4ibj", "3qxt"])
     ap.add_argument("--windows", type=float, nargs="+", default=[10, 35, 50],
                     help="ns; the full run length is always added as the last window")
     ap.add_argument("--top", type=int, default=12, help="clusters drawn before 'other'")

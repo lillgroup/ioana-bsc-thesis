@@ -37,10 +37,10 @@ comparison is *not* nearly-nested.
 
 | file | what |
 |---|---|
-| `cluster_population_vs_length.png` | the four-panel figure: 1l8g (4 rotatable bonds), 4j7d (5), 5mwh (6), 4kn0 (9) |
+| `cluster_population_vs_length.png` | the four-panel figure: 4erf (7 rotatable bonds), 4ibi (5), 4ibj (5), 3qxt (9) |
 | `cluster_population_vs_length.csv` | the populations behind it (`compound, window_ns, frames, cluster, population_pct`) |
 | `population_shift_all.png` | every compound: TVD(10 / 35 / 50 ns vs full) against rotatable bonds, coloured by cluster count |
-| `population_shift_all.csv` | the same as numbers, plus how many clusters are still unseen at each window and what share of the final population they hold |
+| `population_shift_all.csv` | the same as numbers, plus `tvd_10_35` / `tvd_35_50` / `tvd_50_60` (consecutive windows against each other), `top12_mass`, and how many clusters are still unseen at each window and what share of the final population they hold |
 | `*_kT2.png` / `*_kT2.csv` | both of the above repeated on the kT_cut 2 partition (see below) |
 
 The convergence measure is the **total variation distance** between the window's population
@@ -65,14 +65,31 @@ wrong cluster. That contradicts the reference study's claim for our systems. By 
 median is 0.038 and every compound but one is inside 0.10, so the runs *are* long enough --
 they just need 5x longer than the reference reports.
 
-The four panel compounds:
+### The four panel compounds, and why these four
 
-| compound | rot. bonds | clusters | TVD 10 ns | 35 ns | 50 ns |
-|---|---|---|---|---|---|
-| 4j7d | 5 | 8 | 0.022 | 0.010 | 0.009 |
-| 5mwh | 6 | 50 | 0.106 | 0.036 | 0.019 |
-| 1l8g | 4 | 17 | 0.107 | 0.055 | 0.016 |
-| 4kn0 | 9 | 320 | 0.394 | 0.154 | 0.065 |
+They are chosen on `tvd_10_35` -- the direct 10 ns vs 35 ns distance, i.e. the blue-vs-orange
+gap you actually see in the figure -- among partitions still readable as a bar chart (top 12
+clusters >= 60 % of frames). They are the cases where stopping at 10 ns would have been most
+misleading, which is what justifies the 60 ns runs.
+
+| compound | rot. bonds | clusters | TVD(10, 35) | TVD 10 ns | 35 ns | 50 ns |
+|---|---|---|---|---|---|---|
+| 4erf | 7 | 49 | **0.410** | 0.500 | 0.094 | 0.034 |
+| 4ibi | 5 | 25 | 0.244 | 0.377 | 0.167 | 0.042 |
+| 3qxt | 9 | 271 | 0.266 | 0.324 | 0.142 | 0.074 |
+| 4ibj | 5 | 18 | 0.143 | 0.286 | **0.190** | 0.077 |
+
+`4erf` is the clearest single argument: its two largest clusters **swap rank**. At 10 ns B
+holds 61 % and A holds 8 %; by 60 ns A holds 41 % and B 27 %. A 10 ns run would have named
+the wrong dominant conformer.
+
+`4ibj` is kept although its 10 -> 35 gap is smaller, because it has the **largest TVD(35 ns
+vs full) in the whole set** (0.190): the case showing that even 35 ns is not enough, which is
+what argues for 60 rather than for 35.
+
+Note `4ibi` and `4ibj` are the same scaffold series. `6qmk` (7 rotatable bonds, 97 clusters,
+top 12 = 67 %, TVD(10,35) 0.288) or `4kn0` (9, 320, 56 %, 0.378) are the obvious substitutes
+if that matters.
 
 Three things worth knowing before quoting any of this:
 
@@ -91,6 +108,33 @@ Three things worth knowing before quoting any of this:
   60 ns compounds -- whose 50 ns window overlaps the full run by 83 % -- cluster around 0.03.
   The flattering 50 ns column is therefore partly an artefact of the overlap, and the true
   "converged" threshold for the 60 ns runs is probably somewhat beyond 50 ns.
+
+## What this figure CANNOT tell you: whether the partition is converged
+
+The partition is taken from the full run and held fixed. That is deliberate -- it is the only
+way the windows can share an x axis -- but it assumes away a real question, and the figure
+should not be presented as if it had answered it.
+
+The barrier-cut tree is itself **estimated from the data**. `cut_clustering` computes a free
+energy `F = -ln p` on a 72-bin histogram of the torsion coordinates, cuts each cell on
+whichever coordinate carries the highest barrier clearing the current `E*`, places the cut at
+a bin midpoint, and keeps a split only if both sides retain `mass_floor` of the frames. The
+barrier heights, which coordinate wins, where the cut falls and which splits survive are all
+functions of the same frames whose populations are being tested. With 10 ns of data the
+histogram is different, so the barriers are different, so in general **the tree is different
+and the clusters are not the same objects at all** -- cluster "C" at 10 ns need not be cluster
+"C" at 60 ns, or any cluster at 60 ns.
+
+So this figure establishes a **necessary** condition, not a sufficient one: if the populations
+have not converged at a fixed partition, nothing has converged. The converse does not follow.
+
+Testing the partition needs a different measurement: re-run `cut_clustering` on each
+cumulative window, then compare each window's labelling with the full-length one on the frames
+they share, using a measure that does not depend on cluster names -- adjusted Rand index or
+variation of information -- alongside `n_clusters(t)` and the cut coordinates and angles
+themselves. `analysis/shuyu_clustering/cluster_convergence.py` does the `n_clusters(t)` half
+of this for symmetry-first HDBSCAN, but it has never been run for barrier cuts and cannot be
+without a code change: it imports `build_fit` from `cluster_prune` and has no cut path.
 
 ## kT_cut 1 vs kT_cut 2
 
