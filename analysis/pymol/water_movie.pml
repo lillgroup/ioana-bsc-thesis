@@ -5,12 +5,19 @@
 #   from a shell:        pymol water_movie.pml
 #
 # Companion to movie.pml, which is the 4J7D COMPLEX movie (800 frames, 50 ps each,
-# 40 ns -- the complex run is shorter than the water run, so don't caption them
-# with the same length). Side by side they are the argument: the ligand samples
-# freely in water and is pinned in the site.
+# 40 ns). The complex run is shorter than the water run, so do not caption the two
+# clips with the same length. Side by side they are the argument: the ligand
+# samples freely in water and is pinned in the site.
 #
-# TWO VIEWS OF THE SAME RUN. Only one is enabled at a time -- they sit in different
-# reference frames, so showing both together is meaningless.
+# NOTE ON PML SYNTAX, because it bites hard here:
+#   - PyMOL splits a line on a semicolon EVEN INSIDE A "#" COMMENT, and runs the
+#     tail as a command. So this file contains no semicolon at all, anywhere.
+#   - A trailing "# comment" after a command is not reliably stripped either, so
+#     every comment below sits on its own line.
+#   - A trailing "\" is a line-continuation, so never end a path with one.
+#
+# TWO VIEWS OF THE SAME RUN. Only one is enabled at a time. They sit in different
+# reference frames, so showing both at once just draws the ligand twice.
 #
 #   lig    (on)   ligand only, every frame superposed on its heavy atoms. The
 #                 molecule stands still and the TORSIONS are the only motion left.
@@ -19,15 +26,14 @@
 #                 translated to keep the ligand centred, but deliberately NOT
 #                 rotated, so the solvent still moves the way it actually did.
 #
-#   to swap:   disable lig ; enable solv          (and the reverse to come back)
-#
 # COLOUR KEY
-#   marine sticks    the simulated ligand -- carbons only; N blue, O red as usual
-#   pale blue lines  water
-#   purple / green   Na+ / Cl- spheres
+#   marine sticks    the simulated ligand, carbons only. N blue, O red as usual.
+#   pale blue dots   water oxygens
+#   purple spheres   Na+
+#   green spheres    Cl-
 #
-# INPUT FILES come from analysis/pymol/make_movie_inputs.py on scicore (they are
-# simulation output, so they live outside the git repo):
+# INPUT FILES come from analysis/pymol/make_movie_inputs.py on scicore. They are
+# simulation output, so they live outside the git repo, in
 #   /scicore/home/lill0000/popa0002/thesis/movies/4j7d/
 
 reinitialize
@@ -59,29 +65,28 @@ util.cnc("solv")
 
 set stick_radius, 0.15
 
-# solvent and counter-ions, only ever seen in the solv object
-#
-# Water as oxygen dots. Two reasons, and the second one is a trap worth knowing:
-#   1. 586 full H2O molecules drawn as lines is a blizzard you cannot see through.
-#   2. `lines` draws BONDS, not atoms. Hiding the water hydrogens from a lines rep
-#      removes every bond a water has, leaving isolated oxygens with nothing to
-#      draw -- the solvent vanishes completely. Use nonbonded reps for lone atoms.
+# Water as oxygen dots. Two reasons, and the second is a trap worth knowing.
+# 1. 586 full H2O molecules drawn as lines is a blizzard you cannot see through.
+# 2. "lines" draws BONDS, not atoms. Hiding the water hydrogens from a lines rep
+#    removes every bond a water has, leaving isolated oxygens with nothing to
+#    draw, and the solvent vanishes. Lone atoms need a nonbonded rep.
 show nb_spheres, solv and solvent and elem O
 set nb_spheres_size, 0.12
 color skyblue, solv and solvent
 
-# counter-ions: 2 Na+ and 3 Cl- carry net -1, neutralising the ligand's amidinium
-# +1 charge; the remaining two NaCl pairs are background salt
-show spheres, solv and inorganic
-set sphere_scale, 0.35, solv and inorganic
-color purple, solv and elem Na
-color green, solv and elem Cl
+# Counter-ions. 2 Na+ and 3 Cl- carry net -1, which neutralises the ligand's
+# amidinium +1 charge. The remaining two NaCl pairs are background salt.
+# Select these by resn, not by elem: "elem Cl" also picks up the sodiums.
+show spheres, solv and (resn NA or resn CL)
+set sphere_scale, 0.35, solv and (resn NA or resn CL)
+color purple, solv and resn NA
+color green, solv and resn CL
 
-# non-polar hydrogens off; keep the ones that can make H-bonds
+# non-polar hydrogens off, keeping the ones that can make H-bonds
 hide sticks, hydro and not (neighbor (elem N+O))
 
-# the ligand's own internal H-bonds, recomputed every frame -- separate object
-# so it can be toggled; this is what actually changes as the torsions turn.
+# The ligand's own internal H-bonds, recomputed every frame. Separate object so
+# it can be toggled. This is what actually changes as the torsions turn.
 distance hb_int, lig, lig, 3.5, mode=2
 set dash_color, grey40, hb_int
 set dash_width, 3.0
@@ -102,26 +107,31 @@ set ray_shadows, off
 set specular, 0.25
 set depth_cue, 0
 
-disable solv                      # start on the ligand-only view
+# start on the ligand-only view
+disable solv
 orient lig
 zoom lig, 3
 mplay
 
 # ---------------------------------------------------------------------------
-# useful one-liners once it is open:
+# Useful one-liners once it is open. Type them one per line, never joined with
+# a semicolon, for the reason given at the top of this file.
 #
-#   mstop ; frame 1                 stop, jump to the start
-#   disable lig ; enable solv       switch to the solvated view
-#   disable solv ; enable lig       switch back
-#   enable hb_int                   the ligand's internal H-bonds
-#   show labels, hb_int             their distances in angstrom
-#   hide nb_spheres, solv and solvent     drop the water, keep the ions
-#   hide spheres, solv and inorganic      drop the ions, keep the water
-#   show lines, solv and solvent          real H2O molecules instead of O dots
-#   set nb_spheres_size, 0.2              fatter solvent dots
-#   set movie_fps, 30               play faster
-#   intra_fit lig and not hydro     re-superpose on the heavy atoms
-#   intra_fit lig and resn L03 and name C1+C2+C3    superpose on a chosen core
+#   mstop                                stop playback
+#   frame 1                              jump to the start
+#   disable lig
+#   enable solv                          switch to the solvated view
+#   disable solv
+#   enable lig                           switch back
+#   enable hb_int                        the ligand's internal H-bonds
+#   show labels, hb_int                  their distances in angstrom
+#   hide nb_spheres, solv and solvent    drop the water, keep the ions
+#   hide spheres, solv                   drop the ions, keep the water
+#   show lines, solv and solvent         real H2O molecules instead of O dots
+#   set nb_spheres_size, 0.2             fatter solvent dots
+#   set movie_fps, 30                    play faster
+#   intra_fit lig and not hydro          re-superpose on the heavy atoms
 #
-# to render a video, run:   @render.pml
+# To render a video, run:
+#   @render.pml
 # ---------------------------------------------------------------------------

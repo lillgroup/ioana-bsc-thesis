@@ -4,8 +4,11 @@
 #   @movie.pml
 #   @render.pml
 #
-# Frames go to frames_<something>/ in this directory; set the prefix below first
+# Frames go to frames_<something>/ in this directory. Set the prefix below first
 # if you are rendering both, or the second render will overwrite the first.
+#
+# No semicolons in this file outside the python block: PyMOL splits on them even
+# inside a "#" comment and runs the tail as a command.
 
 mstop
 frame 1
@@ -36,7 +39,7 @@ python end
 #          -c:v libx264 -pix_fmt yuv420p -crf 20 4j7d_complex.mp4
 #
 #   -pix_fmt yuv420p matters: without it PowerPoint and Quicktime may refuse the file.
-#   -crf 20 is good quality; raise to 26 for a smaller file, drop to 16 for better.
+#   -crf 20 is good quality. Raise to 26 for a smaller file, drop to 16 for better.
 #   At 25 fps the water clip is 24 s and the complex 32 s. Add -r 30 before the
 #   output name if you want it conformed to 30 fps for slides.
 #
@@ -45,7 +48,7 @@ python end
 #   -- one step, no separate ffmpeg, but no control over the codec flags above.
 #
 # MAKING THE TWO CLIPS COMPARABLE
-#   The water run is 60 ns over 600 frames; the complex is 40 ns over 800. Played
+#   The water run is 60 ns over 600 frames. The complex is 40 ns over 800. Played
 #   at the same fps they run at different ns/s, which is misleading side by side.
 #   To match the physical rate at 25 fps, play the complex at 12.5 fps, or encode it
 #   with -framerate 12.5 and drop its clip to the same ns/s as the water one.
